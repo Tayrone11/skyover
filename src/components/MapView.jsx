@@ -1,0 +1,112 @@
+import { useEffect, useMemo, useRef } from 'react'
+import { MapContainer, TileLayer, CircleMarker, Polyline, Tooltip, useMap } from 'react-leaflet'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { gstime } from 'satellite.js'
+import { groundTrack, subPoint } from '../lib/orbit.js'
+
+const MAX_GROUP_DOTS = 2500
+
+/** Imperatively-managed canvas dots for every satellite in the group (fast for Starlink). */
+function GroupDots({ sats, selectedId, now, onSelect }) {
+  const map = useMap()
+  const layerRef = useRef(null)
+  const markersRef = useRef(new Map())
+  const tick = Math.floor(now.getTime() / 5000) // refresh every 5 s
+
+  useEffect(() => {
+    const layer = L.layerGroup().addTo(map)
+    layerRef.current = layer
+    const markers = markersRef.current
+    return () => {
+      layer.remove()
+      markers.clear()
+    }
+  }, [map])
+
+  useEffect(() => {
+    const layer = layerRef.current
+    if (!layer) return
+    const markers = markersRef.current
+    const date = new Date(tick * 5000)
+    const gmst = gstime(date)
+    const list = sats.length > MAX_GROUP_DOTS ? sats.slice(0, MAX_GROUP_DOTS) : sats
+    const seen = new Set()
+    for (const sat of list) {
+      if (sat.id === selectedId) continue
+      const p = subPoint(sat.satrec, date, gmst)
+      if (!p) continue
+      seen.add(sat.id)
+      let m = markers.get(sat.id)
+      if (!m) {
+        m = L.circleMarker(p, { radius: 2.5, color: '#94a3b8', weight: 0, fillOpacity: 0.7 })
+          .bindTooltip(sat.name, { className: 'sat-tip', direction: 'top' })
+          .on('click', () => onSelect(sat.id))
+        m.addTo(layer)
+        markers.set(sat.id, m)
+      } else {
+        m.setLatLng(p)
+      }
+    }
+    for (const [id, m] of markers) {
+      if (!seen.has(id)) {
+        m.remove()
+        markers.delete(id)
+      }
+    }
+  }, [sats, selectedId, tick, onSelect])
+
+  return null
+}
+
+function FollowSat({ position, follow }) {
+  const map = useMap()
+  useEffect(() => {
+    if (follow && position) map.panTo(position, { animate: true })
+  }, [follow, position, map])
+  return null
+}
+
+export default function MapView({ observer, sat, state, sats, now, follow, onSelect }) {
+  const trackTick = Math.floor(now.getTime() / 30000)
+  const track = useMemo(
+    () => (sat ? groundTrack(sat.satrec, new Date(trackTick * 30000)) : { past: [], future: [] }),
+    [sat, trackTick],
+  )
+  const pos = state ? [state.lat, state.lon] : null
+
+  return (
+    <MapContainer
+      center={[observer.lat, observer.lon]}
+      zoom={2}
+      minZoom={1}
+      worldCopyJump
+      preferCanvas
+      className="h-full w-full"
+      attributionControl
+    >
+      <TileLayer
+        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        subdomains="abcd"
+        maxZoom={19}
+      />
+      <GroupDots sats={sats} selectedId={sat?.id} now={now} onSelect={onSelect} />
+      {track.past.map((seg, i) => (
+        <Polyline key={`p${i}`} positions={seg} pathOptions={{ color: '#22d3ee', weight: 2, opacity: 0.35, dashArray: '4 6' }} />
+      ))}
+      {track.future.map((seg, i) => (
+        <Polyline key={`f${i}`} positions={seg} pathOptions={{ color: '#22d3ee', weight: 2, opacity: 0.85 }} />
+      ))}
+      <CircleMarker center={[observer.lat, observer.lon]} radius={6} pathOptions={{ color: '#fbbf24', fillColor: '#fbbf24', fillOpacity: 0.9, weight: 2 }}>
+        <Tooltip className="sat-tip" direction="top">{observer.name}</Tooltip>
+      </CircleMarker>
+      {pos && (
+        <CircleMarker center={pos} radius={8} pathOptions={{ color: '#67e8f9', fillColor: '#06b6d4', fillOpacity: 1, weight: 3 }}>
+          <Tooltip className="sat-tip" direction="top" permanent>{sat.name}</Tooltip>
+        </CircleMarker>
+      )}
+      <FollowSat position={pos} follow={follow} />
+    </MapContainer>
+  )
+}

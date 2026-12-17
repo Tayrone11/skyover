@@ -1,0 +1,45 @@
+# SkyOver
+
+Ad-free, login-free, real-time satellite and night-sky tracker. React + Vite + Tailwind CSS v4 + Leaflet + satellite.js.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173 (CelesTrak requests go through the Vite dev proxy)
+npm run build    # static site in dist/
+npm run preview
+```
+
+## How it works
+
+- **Orbital data** (`src/lib/tle.js`): CelesTrak GP data in TLE format for `stations`, `visual`, `weather`, `starlink`.
+  Tried in order: Vite dev proxy (`/api/celestrak`, dev/preview only) → CelesTrak directly (it sends CORS headers) →
+  public CORS proxy. Cached in `localStorage` for 6 hours; if every source fails, the last cached copy is shown with a warning.
+- **Propagation and passes** (`src/lib/orbit.js`): SGP4 via satellite.js for live lat/lon, altitude, speed, azimuth and elevation;
+  ground track 45 min back and 90 min ahead; 48-hour pass prediction (30 s scan, horizon crossings bisected to ~1 s).
+  Passes with peak elevation above 15° are kept. A pass is **visible** when, above 15°, the Sun is below -6° for the observer
+  (civil twilight or darker) and the satellite is sunlit (satellite.js `shadowFraction`).
+- **Viewing conditions** (`src/lib/weather.js`): Open-Meteo hourly cloud cover (total/low/mid/high) and visibility.
+  Sky Score weights low and mid clouds more than thin high cloud: Clear / Partly Cloudy / Obscured.
+- **Landmark Mode** (`src/config/landmarks.json`, `src/lib/landmarks.js`): bearings from your exact spot to each landmark
+  are computed live, and pass directions become phrases like "SSW, just right of Mount Ararat".
+
+## Adding landmarks for another city
+
+Append an entry to `cities` in `src/config/landmarks.json`:
+
+```json
+{
+  "id": "gyumri",
+  "name": "Gyumri",
+  "center": { "lat": 40.7894, "lon": 43.8475 },
+  "radiusKm": 25,
+  "minDistanceKm": 0.4,
+  "landmarks": [{ "name": "Mount Aragats", "lat": 40.5328, "lon": 44.2047 }]
+}
+```
+
+Landmark Mode activates when the observer is inside `radiusKm` of `center`. Yerevan coordinates are approximate.
+
+## Components
+
+`MapView`, `SkyDome`, `PassList`, `ConditionsBadge`, `LandmarkHelper`, `LocationBar`, `SatelliteInfo` in `src/components/`.
