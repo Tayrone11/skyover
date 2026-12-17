@@ -85,11 +85,11 @@ export default function MapView({ observer, sat, state, sats, now, follow, onSel
       className="h-full w-full"
       attributionControl
     >
+      {/* Esri World Dark Gray Canvas: free, no API key (CARTO now requires one). */}
       <TileLayer
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        subdomains="abcd"
-        maxZoom={19}
+        url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+        attribution="Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
+        maxZoom={16}
       />
       <GroupDots sats={sats} selectedId={sat?.id} now={now} onSelect={onSelect} />
       {track.past.map((seg, i) => (
