@@ -83,7 +83,7 @@ export default function App() {
     <div className="mx-auto flex min-h-full max-w-6xl flex-col gap-3 p-3 sm:p-4">
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="mr-auto flex items-center gap-2 text-xl font-bold tracking-tight">
-          <img src="/favicon.svg" alt="" className="size-7" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7" />
           <span>Sky<span className="text-cyan-400">Over</span></span>
         </h1>
         <select value={group} onChange={(e) => changeGroup(e.target.value)} aria-label="Satellite group"

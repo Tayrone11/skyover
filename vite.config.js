@@ -13,6 +13,8 @@ const celestrakProxy = {
 }
 
 export default defineConfig({
+  // GitHub Pages serves the site from /skyover/. Override with BASE_PATH=/ for other hosts.
+  base: process.env.BASE_PATH ?? (process.env.GITHUB_ACTIONS ? '/skyover/' : '/'),
   plugins: [react(), tailwindcss()],
   server: { proxy: celestrakProxy },
   preview: { proxy: celestrakProxy },
