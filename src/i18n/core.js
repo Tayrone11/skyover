@@ -3,6 +3,8 @@ import { STRINGS, COMPASS } from './strings.js'
 import { describeAzimuth } from '../lib/landmarks.js'
 
 export const LANG_KEY = 'skyover:lang'
+const HY_WEEKDAYS = ['Կիր', 'Երկ', 'Երք', 'Չրք', 'Հնգ', 'Ուրբ', 'Շբթ']
+const HY_MONTHS = ['հունվ.', 'փետր.', 'մարտի', 'ապր.', 'մայիսի', 'հունիսի', 'հուլիսի', 'օգոստ.', 'սեպտ.', 'հոկտ.', 'նոյեմբ.', 'դեկտ.']
 export const I18nContext = createContext(null)
 
 export function initialLang() {
@@ -53,7 +55,20 @@ export function makeI18n(lang) {
       return new Intl.DateTimeFormat(locale, o).format(date)
     }
   }
-  const day = (date, timeZone) => time(date, timeZone, { hour: undefined, minute: undefined, weekday: 'short', day: 'numeric', month: 'short' })
+  const day = (date, timeZone) => {
+    if (lang !== 'hy') return time(date, timeZone, { hour: undefined, minute: undefined, weekday: 'short', day: 'numeric', month: 'short' })
+    // Many browsers ship without Armenian date names, so build them ourselves.
+    const parts = (() => {
+      try {
+        return new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', day: 'numeric', month: 'numeric' }).formatToParts(date)
+      } catch {
+        return new Intl.DateTimeFormat('en-US', { weekday: 'short', day: 'numeric', month: 'numeric' }).formatToParts(date)
+      }
+    })()
+    const get = (type) => parts.find((x) => x.type === type)?.value
+    const wd = HY_WEEKDAYS[['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'))]
+    return `${wd}, ${get('day')} ${HY_MONTHS[Number(get('month')) - 1]}`
+  }
 
   const countdown = (ms) => {
     if (ms <= 0) return t('time.now')

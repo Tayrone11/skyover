@@ -29,6 +29,7 @@ describe('i18n', () => {
     expect(en.countdown(65 * 60000)).toBe('in 1h 05m')
     expect(makeI18n('hy').countdown(5 * 60000)).toBe('5 րոպեից')
     expect(en.duration(45)).toBe('45s')
+    expect(makeI18n('hy').day(new Date('2026-12-18T02:34:00Z'), 'Asia/Yerevan')).toBe('Ուրբ, 18 դեկտ.')
   })
 })
 
