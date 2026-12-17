@@ -26,7 +26,6 @@ export default function TonightCard({ passes, conditions, now, timeZone, satName
 
   const start = best.visibleStart
   const live = now >= start && now <= best.visibleEnd
-  const startAz = best.path.find((pt) => pt.visible)?.az ?? best.riseAz
 
   return (
     <section className="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/60 via-slate-900 to-space-950 p-4 shadow-[0_0_40px_-20px_rgba(34,211,238,0.5)]">
@@ -42,13 +41,16 @@ export default function TonightCard({ passes, conditions, now, timeZone, satName
         <p className="mt-3 flex gap-2 text-base leading-snug">
           <Compass className="mt-0.5 size-5 shrink-0 text-amber-400" />
           <span>
-            Appears <strong className="text-amber-200">{describeDirection(startAz, landmarks, landmarkMode)}</strong>, climbs to{' '}
-            {describeElevation(best.maxEl)} ({Math.round(best.maxEl)}°) toward {describeDirection(best.maxAz, landmarks, landmarkMode)}.
+            Appears <strong className="text-amber-200">{describeDirection(best.visibleStartAz, landmarks, landmarkMode)}</strong>
+            {Math.round(best.visibleMaxAz) === Math.round(best.visibleStartAz)
+              ? <>, {describeElevation(best.visibleMaxEl)} ({Math.round(best.visibleMaxEl)}°)</>
+              : <>, highest {describeElevation(best.visibleMaxEl)} ({Math.round(best.visibleMaxEl)}°) toward {describeDirection(best.visibleMaxAz, landmarks, landmarkMode)}</>}
+            , then fades out {describeDirection(best.visibleEndAz, landmarks, landmarkMode)}.
           </span>
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-300">
           <span className="flex items-center gap-1"><Clock className="size-4 text-slate-400" />Visible for {fmtDuration(Math.max(0, Math.round((best.visibleEnd - start) / 1000)))}</span>
-          <ConditionsBadge conditions={conditions} date={best.maxTime} />
+          <ConditionsBadge conditions={conditions} date={best.visibleMaxTime} />
         </div>
       </button>
     </section>

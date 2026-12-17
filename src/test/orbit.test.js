@@ -89,3 +89,16 @@ describe('groundTrack', () => {
     }
   })
 })
+
+describe('visible part of a pass', () => {
+  it('describes only the sunlit, dark-sky portion', () => {
+    for (const p of passes.filter((x) => x.visible)) {
+      const vis = p.path.filter((x) => x.visible)
+      expect(p.visibleStartAz).toBe(vis[0].az)
+      expect(p.visibleEndAz).toBe(vis.at(-1).az)
+      expect(p.visibleMaxEl).toBe(Math.max(...vis.map((x) => x.el)))
+      expect(p.visibleMaxEl).toBeLessThanOrEqual(p.maxEl)
+    }
+    for (const p of passes.filter((x) => !x.visible)) expect(p.visibleMaxEl).toBeNull()
+  })
+})

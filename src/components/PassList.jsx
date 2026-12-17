@@ -31,7 +31,10 @@ export default function PassList({ passes, now, conditions, timeZone, selectedId
         {shown.map((p) => {
           const active = p.id === selectedId
           const inProgress = now >= p.riseTime && now <= p.setTime
-          const startAz = p.visible ? p.path.find((pt) => pt.visible)?.az ?? p.riseAz : p.riseAz
+          const v = p.visible
+          const startAz = v ? p.visibleStartAz : p.riseAz
+          const endAz = v ? p.visibleEndAz : p.setAz
+          const peakEl = v ? p.visibleMaxEl : p.maxEl
           return (
             <li key={p.id}>
               <button onClick={() => onSelect(p.id)}
@@ -46,17 +49,17 @@ export default function PassList({ passes, now, conditions, timeZone, selectedId
                     {p.visible
                       ? <span className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-xs text-cyan-300">Visible</span>
                       : <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-500">Not visible</span>}
-                    <ConditionsBadge conditions={conditions} date={p.maxTime} compact />
+                    <ConditionsBadge conditions={conditions} date={(v && p.visibleMaxTime) || p.maxTime} compact />
                   </span>
                 </div>
                 <div className="mt-1 grid grid-cols-3 gap-2 text-xs text-slate-300">
-                  <span className="flex items-center gap-1"><Mountain className="size-3.5 text-amber-400" />{Math.round(p.maxEl)}° max</span>
+                  <span className="flex items-center gap-1"><Mountain className="size-3.5 text-amber-400" />{Math.round(peakEl)}° max{v && Math.round(p.maxEl) > Math.round(peakEl) ? <span className="text-slate-500"> (visible part)</span> : null}</span>
                   <span>{fmtDuration(p.visible ? Math.round((p.visibleEnd - p.visibleStart) / 1000) : p.durationSec)}</span>
                   <span className="text-slate-500">{Math.round(p.maxRangeKm)} km away</span>
                 </div>
                 <div className="mt-1 space-y-0.5 text-xs text-slate-400">
                   <div className="flex items-center gap-1"><ArrowUpRight className="size-3.5 text-cyan-400" />Appears {describeDirection(startAz, landmarks, landmarkMode)}</div>
-                  <div className="flex items-center gap-1"><ArrowDownRight className="size-3.5 text-slate-500" />Leaves {describeDirection(p.setAz, landmarks, landmarkMode)}</div>
+                  <div className="flex items-center gap-1"><ArrowDownRight className="size-3.5 text-slate-500" />{v ? 'Fades out' : 'Leaves'} {describeDirection(endAz, landmarks, landmarkMode)}</div>
                 </div>
               </button>
             </li>

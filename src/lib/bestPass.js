@@ -8,7 +8,7 @@ export function pickBestPass(passes, conditions, now, horizonHours = 30) {
   const data = conditions?.status === 'ready' ? conditions.data : null
   const candidates = passes
     .filter((p) => p.visible && p.visibleEnd.getTime() > now.getTime() && p.riseTime.getTime() < limit)
-    .map((p) => ({ p, rank: RANK[skyScore(conditionsAt(data, p.maxTime)).level] }))
-  candidates.sort((a, b) => b.rank - a.rank || b.p.maxEl - a.p.maxEl || a.p.riseTime - b.p.riseTime)
+    .map((p) => ({ p, rank: RANK[skyScore(conditionsAt(data, p.visibleMaxTime ?? p.maxTime)).level] }))
+  candidates.sort((a, b) => b.rank - a.rank || (b.p.visibleMaxEl ?? b.p.maxEl) - (a.p.visibleMaxEl ?? a.p.maxEl) || a.p.riseTime - b.p.riseTime)
   return candidates[0]?.p ?? null
 }

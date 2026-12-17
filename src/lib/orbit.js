@@ -178,6 +178,9 @@ function describePass(satrec, gd, riseMs, setMs, minElevation, darkSunElevation)
   }
   const rise = path[0]
   const set = path[path.length - 1]
+  // The part of the pass you can actually see (sunlit, dark sky, above minElevation).
+  const vis = path.filter((p) => p.visible)
+  const visPeak = vis.reduce((a, b) => (b.el > a.el ? b : a), vis[0] ?? null)
   return {
     id: `${satrec.satnum}-${riseMs}`,
     riseTime: new Date(riseMs),
@@ -192,6 +195,11 @@ function describePass(satrec, gd, riseMs, setMs, minElevation, darkSunElevation)
     visible: visStart !== null,
     visibleStart: visStart !== null ? new Date(visStart) : null,
     visibleEnd: visEnd !== null ? new Date(visEnd) : null,
+    visibleStartAz: vis[0]?.az ?? null,
+    visibleEndAz: vis.at(-1)?.az ?? null,
+    visibleMaxEl: visPeak?.el ?? null,
+    visibleMaxAz: visPeak?.az ?? null,
+    visibleMaxTime: visPeak ? new Date(visPeak.t) : null,
     path,
   }
 }
