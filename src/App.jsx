@@ -16,6 +16,9 @@ import { standardMagnitude } from './lib/brightness.js'
 import { useInstallPrompt } from './lib/install.js'
 import { useI18n } from './i18n/core.js'
 import { cityFor, landmarkBearings } from './lib/landmarks.js'
+import { selectLandmarks } from './lib/worldLandmarks.js'
+import { useWorldLandmarks } from './lib/hooks.js'
+import { LANGUAGES } from './i18n/strings.js'
 
 const PREFS_KEY = 'skyover:prefs'
 const ISS_ID = '25544'
@@ -78,7 +81,13 @@ export default function App() {
   }, [passes, selectedPassId, now])
 
   const city = useMemo(() => cityFor(location), [location])
-  const landmarks = useMemo(() => landmarkBearings(location, city), [location, city])
+  // Hand-checked city lists win; everywhere else, landmarks come from Wikidata.
+  const world = useWorldLandmarks(location, lang, landmarkMode && !city)
+  const landmarks = useMemo(
+    () => (city ? landmarkBearings(location, city) : selectLandmarks(world.list, location)),
+    [location, city, world.list],
+  )
+  const landmarkSource = city ? 'curated' : world.status
 
   const selectSat = useCallback((id) => { setSelectedSatId(id); setSelectedPassId(null) }, [])
   const changeGroup = (g) => { setGroup(g); setSelectedPassId(null) }
@@ -104,10 +113,13 @@ export default function App() {
           className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-sm ${landmarkMode ? 'border-amber-500/50 text-amber-300' : 'border-slate-700 text-slate-400'}`}>
           <Landmark className="size-4" /> <span className="hidden sm:inline">{t('header.landmarks')}</span>
         </button>
-        <button onClick={() => setLang(lang === 'hy' ? 'en' : 'hy')} title={t('header.lang')} lang={lang === 'hy' ? 'en' : 'hy'}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1.5 text-sm text-slate-300 hover:bg-slate-800">
-          <Languages className="size-4" /> {lang === 'hy' ? 'EN' : 'ՀԱՅ'}
-        </button>
+        <label className="relative inline-flex items-center rounded-lg border border-slate-700 text-sm text-slate-300 hover:bg-slate-800" title={t('header.language')}>
+          <Languages className="pointer-events-none absolute left-2 size-4" />
+          <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label={t('header.language')}
+            className="appearance-none bg-transparent py-1.5 pl-8 pr-2 focus:outline-none">
+            {LANGUAGES.map((l) => <option key={l.id} value={l.id} lang={l.id} className="bg-slate-900">{l.name}</option>)}
+          </select>
+        </label>
         {install.available && (
           <button onClick={install.prompt}
             className="inline-flex items-center gap-1 rounded-lg bg-cyan-600 px-2 py-1.5 text-sm font-medium text-white hover:bg-cyan-500">
@@ -163,7 +175,7 @@ export default function App() {
             </div>
             <SkyDome state={state} pass={domePass} landmarks={landmarks} landmarkMode={landmarkMode} timeZone={timeZone} satName={sat?.name} />
           </section>
-          <LandmarkHelper city={city} landmarks={landmarks} landmarkMode={landmarkMode} state={state} satName={sat?.name} />
+          <LandmarkHelper source={landmarkSource} landmarks={landmarks} landmarkMode={landmarkMode} state={state} satName={sat?.name} />
         </div>
         <PassList passes={passes} now={now} conditions={conditions} timeZone={timeZone}
           selectedId={domePass?.id} onSelect={setSelectedPassId}

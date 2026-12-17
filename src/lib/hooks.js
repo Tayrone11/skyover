@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { loadGroup } from './tle.js'
 import { fetchConditions } from './weather.js'
+import { fetchWorldLandmarks } from './worldLandmarks.js'
 
 export function useNow(intervalMs = 1000) {
   const [now, setNow] = useState(() => new Date())
@@ -51,4 +52,25 @@ export function useConditions(observer) {
     return () => ctrl.abort()
   }, [lat, lon])
   return state
+}
+
+const IDLE = { status: 'idle', list: [] }
+
+/** Wikidata landmarks around the observer (skipped where a hand-checked city list applies). */
+export function useWorldLandmarks(observer, lang, enabled) {
+  const [state, setState] = useState({ status: 'idle', list: [] })
+  const lat = Math.round(observer.lat * 100) / 100
+  const lon = Math.round(observer.lon * 100) / 100
+  useEffect(() => {
+    if (!enabled) return undefined
+    const ctrl = new AbortController()
+    let timedOut = false
+    const timer = setTimeout(() => { timedOut = true; ctrl.abort() }, 40000)
+    setState({ status: 'loading', list: [] })
+    fetchWorldLandmarks({ lat, lon }, lang, ctrl.signal)
+      .then((list) => setState({ status: 'ready', list }))
+      .catch(() => { if (!ctrl.signal.aborted || timedOut) setState({ status: 'error', list: [] }) })
+    return () => { clearTimeout(timer); ctrl.abort() }
+  }, [lat, lon, lang, enabled])
+  return enabled ? state : IDLE
 }

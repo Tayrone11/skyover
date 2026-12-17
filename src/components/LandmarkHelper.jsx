@@ -1,10 +1,9 @@
-import { Landmark, Navigation } from 'lucide-react'
+import { Landmark, Navigation, Loader2 } from 'lucide-react'
 import { useI18n } from '../i18n/core.js'
 
-export default function LandmarkHelper({ city, landmarks, landmarkMode, state, satName }) {
-  const { t, dir, elev, compass, lmName, lang } = useI18n()
+export default function LandmarkHelper({ source, landmarks, landmarkMode, state, satName }) {
+  const { t, dir, elev, compass, lmName } = useI18n()
   const above = state && state.el > 0
-  const cityName = city ? (lang === 'hy' && city.name_hy) || city.name : ''
 
   return (
     <section className="rounded-xl border border-slate-800 bg-space-900/80 p-3">
@@ -20,18 +19,21 @@ export default function LandmarkHelper({ city, landmarks, landmarkMode, state, s
 
       {!landmarkMode ? (
         <p className="mt-2 text-xs text-slate-500">{t('look.off')}</p>
-      ) : city ? (
+      ) : source === 'loading' ? (
+        <p className="mt-2 flex items-center gap-2 text-xs text-slate-500"><Loader2 className="size-3.5 animate-spin" /> {t('look.loading')}</p>
+      ) : landmarks.length ? (
         <div className="mt-3">
-          <p className="mb-1 text-xs text-slate-500">{t('look.list', { city: cityName })}</p>
+          <p className="mb-1 text-xs text-slate-500">{t('look.list')}</p>
           <ul className="grid grid-cols-1 gap-1 text-xs">
             {[...landmarks].sort((a, b) => a.bearing - b.bearing).map((l) => (
-              <li key={l.name} className="flex items-center gap-2 text-slate-300">
+              <li key={l.id ?? l.name} className="flex items-center gap-2 text-slate-300">
                 <Navigation className="size-3 shrink-0 text-amber-400" style={{ transform: `rotate(${l.bearing - 45}deg)` }} />
                 <span className="truncate">{lmName(l)}</span>
                 <span className="ml-auto shrink-0 tabular-nums text-slate-500">{Math.round(l.bearing)}° {compass(l.bearing)} · {l.distanceKm < 10 ? l.distanceKm.toFixed(1) : Math.round(l.distanceKm)} {t('sat.km')}</span>
               </li>
             ))}
           </ul>
+          <p className="mt-2 text-[11px] text-slate-600">{t('look.source', { src: t(source === 'curated' ? 'look.srcCurated' : 'look.srcWikidata') })}</p>
         </div>
       ) : (
         <p className="mt-2 text-xs text-slate-500">{t('look.none')}</p>

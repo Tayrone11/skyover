@@ -29,7 +29,8 @@ npm run preview
   satellite's standard magnitude, its distance, and the Sun–satellite–observer phase angle. Known values: ISS, Tiangong, Hubble;
   Starlink and the "Brightest" group get a marked estimate; others show none rather than guess.
 - **Calendar reminders:** every pass can be added to a calendar as an `.ics` file (10-minute reminder) or through Google Calendar.
-- **Armenian / English:** all UI text lives in `src/i18n/strings.js`; landmarks can carry a `name_hy`.
+- **7 languages:** English, Armenian, Russian, French, Spanish, German, Japanese (`src/i18n/locales/`). The app picks the browser's language when it can. Non-English text is a first draft that needs native review.
+- **Landmarks worldwide:** outside hand-checked cities, Landmark Mode loads well-known peaks (within 120 km) and towers, monuments, churches, castles, stadiums and bridges (within 15 km) from Wikidata, ranked by how many Wikipedia editions cover them, spread around the horizon, named in your language, and cached for 30 days.
 - **Installable:** web app manifest, icons and a small service worker (`public/sw.js`) that keeps the app shell available offline.
   Live data is never cached by the service worker.
 

@@ -6,7 +6,7 @@ import { useI18n } from '../i18n/core.js'
 
 
 export default function LocationBar({ location, onChange }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
@@ -51,7 +51,7 @@ export default function LocationBar({ location, onChange }) {
     setBusy(true)
     setMsg(null)
     try {
-      const r = await searchPlaces(query.trim(), ctrl.signal)
+      const r = await searchPlaces(query.trim(), ctrl.signal, lang)
       setResults(r)
       if (!r.length) setMsg('loc.noResults')
     } catch {

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { STRINGS, COMPASS } from './strings.js'
+import { STRINGS, COMPASS, LANGUAGES } from './strings.js'
 import { describeAzimuth } from '../lib/landmarks.js'
 
 export const LANG_KEY = 'skyover:lang'
@@ -10,23 +10,32 @@ export const I18nContext = createContext(null)
 export function initialLang() {
   try {
     const saved = localStorage.getItem(LANG_KEY)
-    if (saved === 'en' || saved === 'hy') return saved
+    if (STRINGS[saved]) return saved
   } catch { /* ignore */ }
-  return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('hy') ? 'hy' : 'en'
+  const prefs = typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : []
+  for (const p of prefs) {
+    const base = p?.toLowerCase().split('-')[0]
+    if (STRINGS[base]) return base
+  }
+  return 'en'
 }
 
 export function makeI18n(lang) {
   const dict = STRINGS[lang] ?? STRINGS.en
-  const locale = lang === 'hy' ? 'hy-AM' : undefined
-  const t = (key, vars = {}) =>
-    (dict[key] ?? STRINGS.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? `{${k}}`))
+  const locale = LANGUAGES.find((l) => l.id === lang)?.locale
+  const plural = new Intl.PluralRules(locale ?? 'en')
+  const t = (key, vars = {}) => {
+    const pk = typeof vars.n === 'number' ? `${key}_${plural.select(vars.n)}` : null
+    const s = (pk && dict[pk]) ?? dict[key] ?? STRINGS.en[key] ?? key
+    return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? `{${k}}`))
+  }
 
   const compass = (az) => {
     const pts = COMPASS[lang] ?? COMPASS.en
     const n = pts.length
     return pts[Math.round((((az % 360) + 360) % 360) / (360 / n)) % n]
   }
-  const lmName = (lm) => (lang === 'hy' && lm.name_hy) || lm.name
+  const lmName = (lm) => lm[`name_${lang}`] || lm.name
 
   /** "SSE, just right of Mount Ararat" / "145° SE". */
   const dir = (az, landmarks, landmarkMode) => {
@@ -37,7 +46,7 @@ export function makeI18n(lang) {
     const side = t(hit.offset > 0 ? 'dir.right' : 'dir.left')
     const name = lmName(hit.landmark)
     const phrase = off < 4 ? t('dir.toward', { name }) : off < 12 ? t('dir.just', { name, side }) : t('dir.deg', { name, side, deg: Math.round(off) })
-    return `${compass(az)}, ${phrase}`
+    return t('dir.compass', { compass: compass(az), phrase })
   }
 
   const elev = (el) => {

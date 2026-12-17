@@ -1,6 +1,6 @@
 /** Free place search via Open-Meteo geocoding (no key). */
-export async function searchPlaces(query, signal) {
-  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=6&language=en&format=json`
+export async function searchPlaces(query, signal, lang = 'en') {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=6&language=${encodeURIComponent(lang)}&format=json`
   let res
   try {
     res = await fetch(url, { signal })

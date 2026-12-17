@@ -12,9 +12,21 @@ const landmarks = landmarkBearings(YEREVAN)
 const ararat = landmarks.find((l) => l.name === 'Mount Ararat')
 
 describe('i18n', () => {
-  it('has every English key translated to Armenian', () => {
-    const missing = Object.keys(STRINGS.en).filter((k) => !(k in STRINGS.hy))
-    expect(missing).toEqual([])
+  it('has every English key translated in every language, with the same placeholders', () => {
+    for (const [lang, dict] of Object.entries(STRINGS)) {
+      const missing = Object.keys(STRINGS.en).filter((k) => !(k in dict))
+      expect(missing, lang).toEqual([])
+      for (const [k, v] of Object.entries(STRINGS.en)) {
+        const vars = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join()
+        expect(vars(dict[k]), `${lang} ${k}`).toBe(vars(v))
+      }
+    }
+  })
+
+  it('uses plural forms where a language has them', () => {
+    expect(makeI18n('ru').elev(30)).toBe('примерно на 3 кулака над горизонтом')
+    expect(makeI18n('ru').elev(60)).toBe('примерно на 6 кулаков над горизонтом')
+    expect(makeI18n('ja').dir(ararat.bearing, landmarks, true)).toBe('南南西（アララト山の方向）')
   })
 
   it('builds landmark directions in both languages', () => {
