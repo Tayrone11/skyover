@@ -38,7 +38,7 @@ Append an entry to `cities` in `src/config/landmarks.json`:
 }
 ```
 
-Landmark Mode activates when the observer is inside `radiusKm` of `center`. Yerevan coordinates are approximate.
+Landmark Mode activates when the observer is inside `radiusKm` of `center`. Yerevan coordinates come from Wikipedia.
 
 ## Components
 

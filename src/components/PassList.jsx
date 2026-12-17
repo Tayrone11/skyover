@@ -40,7 +40,7 @@ export default function PassList({ passes, now, conditions, timeZone, selectedId
                   <span className="text-xs text-slate-400">{fmtDay(p.riseTime, timeZone)}</span>
                   <span className="text-base font-semibold tabular-nums">{fmtTime(p.visibleStart ?? p.riseTime, timeZone)}</span>
                   <span className={`text-xs ${inProgress ? 'text-emerald-300' : 'text-slate-500'}`}>
-                    {inProgress ? 'happening now' : fmtCountdown(p.riseTime - now)}
+                    {inProgress ? 'happening now' : fmtCountdown((p.visibleStart ?? p.riseTime) - now)}
                   </span>
                   <span className="ml-auto flex items-center gap-1.5">
                     {p.visible

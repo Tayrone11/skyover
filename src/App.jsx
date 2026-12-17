@@ -6,6 +6,7 @@ import MapView from './components/MapView.jsx'
 import SkyDome from './components/SkyDome.jsx'
 import PassList from './components/PassList.jsx'
 import ConditionsBadge from './components/ConditionsBadge.jsx'
+import TonightCard from './components/TonightCard.jsx'
 import LandmarkHelper from './components/LandmarkHelper.jsx'
 import SatelliteInfo, { SatellitePicker } from './components/SatelliteInfo.jsx'
 import { GROUPS } from './lib/tle.js'
@@ -122,6 +123,8 @@ export default function App() {
       {tle.sats.length > 0 && (
         <>
           <SatellitePicker sats={tle.sats} selectedId={sat?.id} onSelect={selectSat} />
+          <TonightCard passes={passes} conditions={conditions} now={now} timeZone={timeZone} satName={sat?.name}
+            landmarks={landmarks} landmarkMode={landmarkMode} onSelect={setSelectedPassId} />
           <SatelliteInfo sat={sat} state={state} />
         </>
       )}

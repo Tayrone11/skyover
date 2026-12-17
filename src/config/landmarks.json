@@ -1,24 +1,82 @@
 {
-  "_readme": "Add a city by appending to `cities`. Landmark Mode activates when the observer is within `radiusKm` of `center`. Bearings are computed live from the observer to each landmark's lat/lon, so the same list works anywhere in the city. Landmarks closer than `minDistanceKm` to the observer are ignored because their bearing changes too fast to be useful. Coordinates are approximate; correct them if you know better.",
+  "_readme": "Add a city by appending to `cities`. Landmark Mode activates when the observer is within `radiusKm` of `center`. Bearings are computed live from the observer to each landmark's lat/lon, so the same list works anywhere in the city. Landmarks closer than `minDistanceKm` to the observer are ignored because their bearing changes too fast to be useful. Yerevan coordinates come from Wikipedia (checked Dec 2026).",
   "cities": [
     {
       "id": "yerevan",
       "name": "Yerevan",
-      "center": { "lat": 40.1872, "lon": 44.5152 },
+      "center": {
+        "lat": 40.1872,
+        "lon": 44.5152
+      },
       "radiusKm": 35,
       "minDistanceKm": 0.4,
       "landmarks": [
-        { "name": "Mount Ararat", "lat": 39.7019, "lon": 44.2983, "kind": "mountain" },
-        { "name": "Mount Aragats", "lat": 40.5328, "lon": 44.2047, "kind": "mountain" },
-        { "name": "Cascade Complex", "lat": 40.1917, "lon": 44.5153, "kind": "building" },
-        { "name": "Mother Armenia Monument", "lat": 40.1965, "lon": 44.5244, "kind": "monument" },
-        { "name": "Opera House", "lat": 40.1864, "lon": 44.5157, "kind": "building" },
-        { "name": "Yerevan TV Tower", "lat": 40.1706, "lon": 44.5399, "kind": "tower" },
-        { "name": "Republic Square", "lat": 40.1776, "lon": 44.5126, "kind": "square" },
-        { "name": "Karen Demirchyan Complex", "lat": 40.1716, "lon": 44.4976, "kind": "building" },
-        { "name": "Erebuni Fortress", "lat": 40.1395, "lon": 44.5426, "kind": "monument" },
-        { "name": "Zvartnots Airport", "lat": 40.1473, "lon": 44.3959, "kind": "airport" },
-        { "name": "Garni Temple", "lat": 40.1119, "lon": 44.7303, "kind": "monument" }
+        {
+          "name": "Mount Ararat",
+          "lat": 39.7019,
+          "lon": 44.2983,
+          "kind": "mountain"
+        },
+        {
+          "name": "Mount Aragats",
+          "lat": 40.5333,
+          "lon": 44.2,
+          "kind": "mountain"
+        },
+        {
+          "name": "Cascade Complex",
+          "lat": 40.1911,
+          "lon": 44.5156,
+          "kind": "building"
+        },
+        {
+          "name": "Mother Armenia Monument",
+          "lat": 40.1953,
+          "lon": 44.5248,
+          "kind": "monument"
+        },
+        {
+          "name": "Opera House",
+          "lat": 40.1858,
+          "lon": 44.515,
+          "kind": "building"
+        },
+        {
+          "name": "Yerevan TV Tower",
+          "lat": 40.1713,
+          "lon": 44.5363,
+          "kind": "tower"
+        },
+        {
+          "name": "Republic Square",
+          "lat": 40.1778,
+          "lon": 44.5128,
+          "kind": "square"
+        },
+        {
+          "name": "Karen Demirchyan Complex",
+          "lat": 40.1881,
+          "lon": 44.4833,
+          "kind": "building"
+        },
+        {
+          "name": "Erebuni Fortress",
+          "lat": 40.1406,
+          "lon": 44.5381,
+          "kind": "monument"
+        },
+        {
+          "name": "Zvartnots Airport",
+          "lat": 40.1472,
+          "lon": 44.3958,
+          "kind": "airport"
+        },
+        {
+          "name": "Garni Temple",
+          "lat": 40.1124,
+          "lon": 44.7303,
+          "kind": "monument"
+        }
       ]
     }
   ]

@@ -18,6 +18,7 @@ export function fmtDay(date, timeZone) {
 export function fmtDuration(sec) {
   const m = Math.floor(sec / 60)
   const s = sec % 60
+  if (m === 0) return `${s}s`
   return `${m}m ${String(s).padStart(2, '0')}s`
 }
 

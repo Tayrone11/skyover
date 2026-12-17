@@ -1,0 +1,91 @@
+import { describe, it, expect } from 'vitest'
+import { parseTle } from '../lib/tle.js'
+import { predictPasses, satState, toGeodetic, sunElevation, groundTrack } from '../lib/orbit.js'
+import { ISS_TLE, EPOCH, YEREVAN } from './fixtures.js'
+
+const [iss] = parseTle(ISS_TLE)
+const gd = toGeodetic(YEREVAN)
+const passes = predictPasses(iss.satrec, YEREVAN, { start: EPOCH, hours: 48 })
+
+describe('satState', () => {
+  it('puts the ISS in a realistic orbit', () => {
+    const s = satState(iss.satrec, EPOCH, gd)
+    expect(s.altKm).toBeGreaterThan(380)
+    expect(s.altKm).toBeLessThan(460)
+    expect(s.speedKms).toBeGreaterThan(7.5)
+    expect(s.speedKms).toBeLessThan(7.8)
+    expect(Math.abs(s.lat)).toBeLessThanOrEqual(52) // inclination limit (geodetic lat runs slightly higher)
+    expect(s.az).toBeGreaterThanOrEqual(0)
+    expect(s.az).toBeLessThan(360)
+  })
+})
+
+describe('predictPasses', () => {
+  it('finds several ISS passes over Yerevan in 48 h', () => {
+    expect(passes.length).toBeGreaterThanOrEqual(3)
+    expect(passes.length).toBeLessThanOrEqual(14)
+  })
+
+  it('returns ordered, physically sensible passes', () => {
+    let prevSet = 0
+    for (const p of passes) {
+      expect(p.riseTime.getTime()).toBeGreaterThan(prevSet)
+      expect(p.riseTime < p.maxTime && p.maxTime < p.setTime).toBe(true)
+      expect(p.maxEl).toBeGreaterThanOrEqual(15)
+      expect(p.maxEl).toBeLessThanOrEqual(90)
+      expect(p.durationSec).toBeGreaterThan(120)
+      expect(p.durationSec).toBeLessThan(13 * 60)
+      prevSet = p.setTime.getTime()
+    }
+  })
+
+  it('locates rise and set within a few seconds of the horizon', () => {
+    for (const p of passes) {
+      const el = (t) => satState(iss.satrec, new Date(t), gd).el
+      expect(el(p.riseTime.getTime() - 3000)).toBeLessThan(0)
+      expect(el(p.riseTime.getTime() + 3000)).toBeGreaterThan(0)
+      expect(el(p.setTime.getTime() - 3000)).toBeGreaterThan(0)
+      expect(el(p.setTime.getTime() + 3000)).toBeLessThan(0)
+    }
+  })
+
+  it('reports a peak that a fine 1-second scan agrees with', () => {
+    const p = passes[0]
+    let best = -90
+    for (let t = p.riseTime.getTime(); t <= p.setTime.getTime(); t += 1000) {
+      best = Math.max(best, satState(iss.satrec, new Date(t), gd).el)
+    }
+    expect(Math.abs(best - p.maxEl)).toBeLessThan(0.5)
+  })
+
+  it('only calls a pass visible when the observer is in darkness and the satellite is sunlit', () => {
+    for (const p of passes) {
+      for (const pt of p.path.filter((x) => x.visible)) {
+        expect(pt.sunlit).toBe(true)
+        expect(pt.el).toBeGreaterThanOrEqual(15)
+        expect(sunElevation(new Date(pt.t), gd)).toBeLessThan(-6)
+      }
+      expect(p.visible).toBe(p.path.some((x) => x.visible))
+    }
+  })
+
+  it('never marks a midday pass visible', () => {
+    for (const p of passes.filter((x) => sunElevation(x.maxTime, gd) > 0)) expect(p.visible).toBe(false)
+  })
+
+  it('respects a custom minimum elevation', () => {
+    const low = predictPasses(iss.satrec, YEREVAN, { start: EPOCH, hours: 48, minElevation: 0 })
+    expect(low.length).toBeGreaterThanOrEqual(passes.length)
+  })
+})
+
+describe('groundTrack', () => {
+  it('splits at the antimeridian and covers past and future', () => {
+    const gt = groundTrack(iss.satrec, EPOCH)
+    expect(gt.past.flat().length).toBeGreaterThan(80)
+    expect(gt.future.flat().length).toBeGreaterThan(170)
+    for (const seg of [...gt.past, ...gt.future]) {
+      for (let i = 1; i < seg.length; i++) expect(Math.abs(seg[i][1] - seg[i - 1][1])).toBeLessThan(180)
+    }
+  })
+})

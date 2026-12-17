@@ -1,0 +1,87 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { parseTle, loadGroup } from '../lib/tle.js'
+import { skyScore, conditionsAt } from '../lib/weather.js'
+import { pickBestPass } from '../lib/bestPass.js'
+import { ISS_TLE } from './fixtures.js'
+
+function memoryStorage() {
+  const m = new Map()
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }
+}
+
+describe('parseTle', () => {
+  it('parses valid sets and skips junk', () => {
+    const sats = parseTle(`garbage line\n${ISS_TLE}\nBROKEN\n1 nope\n`)
+    expect(sats.map((s) => s.id)).toEqual(['25544', '48274'])
+  })
+})
+
+describe('loadGroup', () => {
+  beforeEach(() => { globalThis.localStorage = memoryStorage() })
+
+  it('fetches once, then serves the 6-hour cache', async () => {
+    const fetchMock = vi.fn(async () => new Response(ISS_TLE))
+    globalThis.fetch = fetchMock
+    const a = await loadGroup('stations')
+    const b = await loadGroup('stations')
+    expect(a.sats).toHaveLength(2)
+    expect(b.source).toBe('cache')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('falls through sources when one is rate-limited', async () => {
+    let n = 0
+    globalThis.fetch = vi.fn(async () => (n++ === 0 ? new Response('rate limited', { status: 403 }) : new Response(ISS_TLE)))
+    const r = await loadGroup('visual')
+    expect(r.sats).toHaveLength(2)
+    expect(n).toBe(2)
+  })
+
+  it('rejects CelesTrak text error pages', async () => {
+    globalThis.fetch = vi.fn(async () => new Response('GROUP not found'))
+    await expect(loadGroup('weather')).rejects.toThrow(/Could not load/)
+  })
+
+  it('serves a stale cache with a warning when every source fails', async () => {
+    localStorage.setItem('skyover:tle:stations', JSON.stringify({ text: ISS_TLE, fetchedAt: Date.now() - 7 * 3600e3 }))
+    globalThis.fetch = vi.fn(async () => { throw new TypeError('Failed to fetch') })
+    const r = await loadGroup('stations')
+    expect(r.stale).toBe(true)
+    expect(r.warning).toBeTruthy()
+    expect(r.sats).toHaveLength(2)
+  })
+})
+
+describe('sky score', () => {
+  it('grades cloud cover', () => {
+    expect(skyScore({ total: 5, low: 0, mid: 0, high: 10, visibilityM: 30000 }).level).toBe('clear')
+    expect(skyScore({ total: 50, low: 40, mid: 10, high: 0, visibilityM: 30000 }).level).toBe('partly')
+    expect(skyScore({ total: 95, low: 90, mid: 80, high: 50, visibilityM: 30000 }).level).toBe('obscured')
+    expect(skyScore({ total: 10, low: 0, mid: 0, high: 30, visibilityM: 2000 }).level).toBe('partly') // haze
+    expect(skyScore(null).level).toBe('unknown')
+  })
+
+  it('only matches forecast hours close to the pass', () => {
+    const data = { hours: [{ time: 0, total: 10 }] }
+    expect(conditionsAt(data, new Date(30 * 60e3))).not.toBeNull()
+    expect(conditionsAt(data, new Date(3 * 3600e3))).toBeNull()
+  })
+})
+
+describe('pickBestPass', () => {
+  const now = new Date('2026-12-17T12:00:00Z')
+  const mk = (id, h, maxEl) => {
+    const t = now.getTime() + h * 3600e3
+    return { id, visible: true, riseTime: new Date(t), visibleStart: new Date(t), visibleEnd: new Date(t + 300e3), maxTime: new Date(t + 150e3), maxEl }
+  }
+  const forecast = (cloudy) => ({ status: 'ready', data: { hours: [2, 5].map((h) => ({ time: now.getTime() + h * 3600e3, total: cloudy[h], low: cloudy[h], mid: 0, high: 0, visibilityM: 30000 })) } })
+
+  it('prefers a clear sky over a higher pass under cloud', () => {
+    const passes = [mk('cloudy-high', 2, 80), mk('clear-low', 5, 30)]
+    expect(pickBestPass(passes, forecast({ 2: 95, 5: 5 }), now).id).toBe('clear-low')
+  })
+
+  it('ignores passes that are not visible', () => {
+    expect(pickBestPass([{ ...mk('x', 1, 60), visible: false }], null, now)).toBeNull()
+  })
+})
