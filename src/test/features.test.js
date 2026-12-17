@@ -1,0 +1,75 @@
+import { describe, it, expect } from 'vitest'
+import { makeI18n } from '../i18n/core.js'
+import { STRINGS } from '../i18n/strings.js'
+import { landmarkBearings } from '../lib/landmarks.js'
+import { passToIcs, googleCalendarUrl } from '../lib/calendar.js'
+import { brightnessLevel, standardMagnitude } from '../lib/brightness.js'
+import { parseTle } from '../lib/tle.js'
+import { predictPasses } from '../lib/orbit.js'
+import { ISS_TLE, EPOCH, YEREVAN } from './fixtures.js'
+
+const landmarks = landmarkBearings(YEREVAN)
+const ararat = landmarks.find((l) => l.name === 'Mount Ararat')
+
+describe('i18n', () => {
+  it('has every English key translated to Armenian', () => {
+    const missing = Object.keys(STRINGS.en).filter((k) => !(k in STRINGS.hy))
+    expect(missing).toEqual([])
+  })
+
+  it('builds landmark directions in both languages', () => {
+    expect(makeI18n('en').dir(ararat.bearing, landmarks, true)).toBe('SSW, toward Mount Ararat')
+    expect(makeI18n('hy').dir(ararat.bearing, landmarks, true)).toBe('հարավ, դեպի Արարատ լեռ')
+    expect(makeI18n('hy').dir(ararat.bearing + 8, landmarks, true)).toMatch(/Արարատ լեռից մի փոքր աջ$/)
+  })
+
+  it('fills placeholders and formats countdowns', () => {
+    const en = makeI18n('en')
+    expect(en.t('pass.max', { n: 34 })).toBe('34° max')
+    expect(en.countdown(65 * 60000)).toBe('in 1h 05m')
+    expect(makeI18n('hy').countdown(5 * 60000)).toBe('5 րոպեից')
+    expect(en.duration(45)).toBe('45s')
+  })
+})
+
+describe('calendar', () => {
+  const ev = { uid: 'x1', title: 'ISS pass; look N', description: 'line', start: new Date('2026-12-18T02:34:00Z'), end: new Date('2026-12-18T02:36:00Z'), location: 'Yerevan, Armenia' }
+  it('writes a valid iCalendar event with a reminder', () => {
+    const ics = passToIcs(ev)
+    expect(ics).toContain('DTSTART:20261218T023400Z')
+    expect(ics).toContain('SUMMARY:ISS pass\\; look N')
+    expect(ics).toContain('LOCATION:Yerevan\\, Armenia')
+    expect(ics).toContain('TRIGGER:-PT10M')
+    expect(ics.split('\r\n')[0]).toBe('BEGIN:VCALENDAR')
+  })
+  it('builds a Google Calendar link', () => {
+    expect(googleCalendarUrl(ev)).toContain('dates=20261218T023400Z%2F20261218T023600Z')
+  })
+})
+
+describe('brightness', () => {
+  it('knows the ISS and refuses to guess for unknown satellites', () => {
+    expect(standardMagnitude({ id: '25544', name: 'ISS (ZARYA)' }, 'stations').mag).toBe(-1.8)
+    expect(standardMagnitude({ id: '99999', name: 'NOAA 19' }, 'weather')).toBeNull()
+    expect(standardMagnitude({ id: '99998', name: 'STARLINK-1234' }, 'starlink').estimated).toBe(true)
+  })
+
+  it('gives ISS visible passes a bright, plausible magnitude', () => {
+    const [iss] = parseTle(ISS_TLE)
+    const passes = predictPasses(iss.satrec, YEREVAN, { start: EPOCH, hours: 48, standardMag: -1.8 })
+    const visible = passes.filter((p) => p.visible)
+    expect(visible.length).toBeGreaterThan(0)
+    for (const p of visible) {
+      expect(p.magnitude).toBeGreaterThan(-4.5)
+      expect(p.magnitude).toBeLessThan(1)
+    }
+    for (const p of passes.filter((x) => !x.visible)) expect(p.magnitude).toBeNull()
+  })
+
+  it('buckets magnitudes into plain words', () => {
+    expect(brightnessLevel(-3)).toBe('brilliant')
+    expect(brightnessLevel(-1)).toBe('veryBright')
+    expect(brightnessLevel(1.5)).toBe('bright')
+    expect(brightnessLevel(5)).toBe('veryFaint')
+  })
+})

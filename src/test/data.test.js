@@ -47,7 +47,7 @@ describe('loadGroup', () => {
     globalThis.fetch = vi.fn(async () => { throw new TypeError('Failed to fetch') })
     const r = await loadGroup('stations')
     expect(r.stale).toBe(true)
-    expect(r.warning).toBeTruthy()
+    expect(r.warning).toBe('tle.stale')
     expect(r.sats).toHaveLength(2)
   })
 })

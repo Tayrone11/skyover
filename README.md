@@ -23,6 +23,21 @@ npm run preview
 - **Landmark Mode** (`src/config/landmarks.json`, `src/lib/landmarks.js`): bearings from your exact spot to each landmark
   are computed live, and pass directions become phrases like "SSW, just right of Mount Ararat".
 
+## More features
+
+- **Brightness:** each visible pass gets an estimated peak magnitude (`src/lib/brightness.js`), computed from the
+  satellite's standard magnitude, its distance, and the Sun–satellite–observer phase angle. Known values: ISS, Tiangong, Hubble;
+  Starlink and the "Brightest" group get a marked estimate; others show none rather than guess.
+- **Calendar reminders:** every pass can be added to a calendar as an `.ics` file (10-minute reminder) or through Google Calendar.
+- **Armenian / English:** all UI text lives in `src/i18n/strings.js`; landmarks can carry a `name_hy`.
+- **Installable:** web app manifest, icons and a small service worker (`public/sw.js`) that keeps the app shell available offline.
+  Live data is never cached by the service worker.
+
+## Tests
+
+`npm test` runs Vitest: pass prediction (horizon crossings, peak, darkness/sunlight rules), landmark directions,
+data loading and caching fallbacks, Sky Score, brightness, calendar export and translations.
+
 ## Adding landmarks for another city
 
 Append an entry to `cities` in `src/config/landmarks.json`:

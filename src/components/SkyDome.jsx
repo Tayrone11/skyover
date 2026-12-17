@@ -1,4 +1,4 @@
-import { fmtTime } from '../lib/format.js'
+import { useI18n } from '../i18n/core.js'
 
 const SIZE = 340
 const C = SIZE / 2
@@ -12,6 +12,7 @@ function project(az, el, clamp = true) {
 }
 
 export default function SkyDome({ state, pass, landmarks = [], landmarkMode, timeZone, satName }) {
+  const { t, time, lmName } = useI18n()
   const above = state && state.el > 0
   const pathPts = pass?.path ?? []
   const arc = pathPts.map((p) => project(p.az, p.el).join(',')).join(' ')
@@ -38,10 +39,11 @@ export default function SkyDome({ state, pass, landmarks = [], landmarkMode, tim
         <line x1={C} y1={C - R} x2={C} y2={C + R} stroke="#1e293b" />
         <text x={C + 3} y={C - (R * 60) / 90 + 11} fontSize="8" fill="#475569">30°</text>
         <text x={C + 3} y={C - (R * 30) / 90 + 11} fontSize="8" fill="#475569">60°</text>
-        {[['N', 0], ['E', 90], ['S', 180], ['W', 270]].map(([l, az]) => {
+        {[['N', 0], ['E', 90], ['S', 180], ['W', 270]].map(([k, az]) => {
+          const l = t(`dome.${k}`)
           const [x, y] = project(az, -10, false)
           return (
-            <text key={l} x={x} y={y} fontSize="13" fontWeight="600" fill={l === 'N' ? '#fbbf24' : '#94a3b8'} textAnchor="middle" dominantBaseline="middle">{l}</text>
+            <text key={k} x={x} y={y} fontSize="12" fontWeight="600" fill={k === 'N' ? '#fbbf24' : '#94a3b8'} textAnchor="middle" dominantBaseline="middle">{l}</text>
           )
         })}
 
@@ -53,7 +55,7 @@ export default function SkyDome({ state, pass, landmarks = [], landmarkMode, tim
           return (
             <g key={lm.name}>
               <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#f59e0b" strokeWidth="2" />
-              <title>{`${lm.name} · ${Math.round(lm.bearing)}° · ${lm.distanceKm.toFixed(1)} km`}</title>
+              <title>{`${lmName(lm)} · ${Math.round(lm.bearing)}° · ${lm.distanceKm.toFixed(1)} km`}</title>
             </g>
           )
         })}
@@ -78,11 +80,11 @@ export default function SkyDome({ state, pass, landmarks = [], landmarkMode, tim
       </svg>
       <figcaption className="mt-1 text-center text-xs text-slate-400">
         {above
-          ? <>Now above the horizon: <span className="text-cyan-300">{Math.round(state.az)}° az, {Math.round(state.el)}° el</span></>
-          : 'Satellite is currently below your horizon.'}
+          ? <span className="text-cyan-300">{t('dome.above', { az: Math.round(state.az), el: Math.round(state.el) })}</span>
+          : t('dome.below')}
         {pass && (
           <div className="mt-0.5">
-            Arc shown: pass at {fmtTime(pass.visibleStart ?? pass.riseTime, timeZone)} (bright line = visible part, amber dot = peak)
+            {t('dome.arc', { time: time(pass.visibleStart ?? pass.riseTime, timeZone) })}
           </div>
         )}
       </figcaption>

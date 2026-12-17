@@ -1,0 +1,74 @@
+import { createContext, useContext } from 'react'
+import { STRINGS, COMPASS } from './strings.js'
+import { describeAzimuth } from '../lib/landmarks.js'
+
+export const LANG_KEY = 'skyover:lang'
+export const I18nContext = createContext(null)
+
+export function initialLang() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY)
+    if (saved === 'en' || saved === 'hy') return saved
+  } catch { /* ignore */ }
+  return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('hy') ? 'hy' : 'en'
+}
+
+export function makeI18n(lang) {
+  const dict = STRINGS[lang] ?? STRINGS.en
+  const locale = lang === 'hy' ? 'hy-AM' : undefined
+  const t = (key, vars = {}) =>
+    (dict[key] ?? STRINGS.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? `{${k}}`))
+
+  const compass = (az) => {
+    const pts = COMPASS[lang] ?? COMPASS.en
+    const n = pts.length
+    return pts[Math.round((((az % 360) + 360) % 360) / (360 / n)) % n]
+  }
+  const lmName = (lm) => (lang === 'hy' && lm.name_hy) || lm.name
+
+  /** "SSE, just right of Mount Ararat" / "145° SE". */
+  const dir = (az, landmarks, landmarkMode) => {
+    if (az == null) return ''
+    const hit = landmarkMode ? describeAzimuth(az, landmarks) : null
+    if (!hit) return lang === 'hy' ? `${compass(az)} (${Math.round(az)}°)` : `${Math.round(az)}° ${compass(az)}`
+    const off = Math.abs(hit.offset)
+    const side = t(hit.offset > 0 ? 'dir.right' : 'dir.left')
+    const name = lmName(hit.landmark)
+    const phrase = off < 4 ? t('dir.toward', { name }) : off < 12 ? t('dir.just', { name, side }) : t('dir.deg', { name, side, deg: Math.round(off) })
+    return `${compass(az)}, ${phrase}`
+  }
+
+  const elev = (el) => {
+    if (el >= 80) return t('elev.overhead')
+    if (el < 5) return t('elev.horizon')
+    const n = Math.round(el / 10)
+    return n === 1 ? t('elev.fist') : t('elev.fists', { n })
+  }
+
+  const time = (date, timeZone, opts = {}) => {
+    const o = { hour: '2-digit', minute: '2-digit', ...(lang === 'hy' ? { hourCycle: 'h23' } : {}), ...opts }
+    try {
+      return new Intl.DateTimeFormat(locale, { ...o, timeZone }).format(date)
+    } catch {
+      return new Intl.DateTimeFormat(locale, o).format(date)
+    }
+  }
+  const day = (date, timeZone) => time(date, timeZone, { hour: undefined, minute: undefined, weekday: 'short', day: 'numeric', month: 'short' })
+
+  const countdown = (ms) => {
+    if (ms <= 0) return t('time.now')
+    const total = Math.floor(ms / 60000)
+    const h = Math.floor(total / 60)
+    const m = total % 60
+    return h === 0 ? t('time.inMin', { m }) : t('time.inHours', { h, m: String(m).padStart(2, '0') })
+  }
+  const duration = (sec) => {
+    const m = Math.floor(sec / 60)
+    const s = sec % 60
+    return m === 0 ? t('dur.s', { s }) : t('dur.ms', { m, s: String(s).padStart(2, '0') })
+  }
+
+  return { lang, locale, t, compass, dir, elev, time, day, countdown, duration, lmName }
+}
+
+export const useI18n = () => useContext(I18nContext)

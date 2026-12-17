@@ -120,10 +120,11 @@ export async function loadGroup(group, { signal, force = false } = {}) {
       fetchedAt: cached.fetchedAt,
       source: 'cache',
       stale: true,
-      warning: 'Could not refresh orbital data, showing the last saved copy.',
+      warning: 'tle.stale',
     }
   }
   const err = new Error('Could not load orbital data from CelesTrak. It may be rate-limiting or unreachable; try again in a few minutes.')
+  err.code = 'tle.failed'
   err.details = errors
   throw err
 }

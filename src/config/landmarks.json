@@ -1,5 +1,5 @@
 {
-  "_readme": "Add a city by appending to `cities`. Landmark Mode activates when the observer is within `radiusKm` of `center`. Bearings are computed live from the observer to each landmark's lat/lon, so the same list works anywhere in the city. Landmarks closer than `minDistanceKm` to the observer are ignored because their bearing changes too fast to be useful. Yerevan coordinates come from Wikipedia (checked Dec 2026).",
+  "_readme": "Add a city by appending to `cities`. Landmark Mode activates when the observer is within `radiusKm` of `center`. Bearings are computed live from the observer to each landmark's lat/lon, so the same list works anywhere in the city. Landmarks closer than `minDistanceKm` to the observer are ignored because their bearing changes too fast to be useful. Yerevan coordinates come from Wikipedia (checked Dec 2026). Optional `name_hy` gives the Armenian name.",
   "cities": [
     {
       "id": "yerevan",
@@ -13,71 +13,83 @@
       "landmarks": [
         {
           "name": "Mount Ararat",
+          "name_hy": "Արարատ լեռ",
           "lat": 39.7019,
           "lon": 44.2983,
           "kind": "mountain"
         },
         {
           "name": "Mount Aragats",
+          "name_hy": "Արագած լեռ",
           "lat": 40.5333,
           "lon": 44.2,
           "kind": "mountain"
         },
         {
           "name": "Cascade Complex",
+          "name_hy": "Կասկադ համալիր",
           "lat": 40.1911,
           "lon": 44.5156,
           "kind": "building"
         },
         {
           "name": "Mother Armenia Monument",
+          "name_hy": "Մայր Հայաստան հուշարձան",
           "lat": 40.1953,
           "lon": 44.5248,
           "kind": "monument"
         },
         {
           "name": "Opera House",
+          "name_hy": "Օպերայի թատրոն",
           "lat": 40.1858,
           "lon": 44.515,
           "kind": "building"
         },
         {
           "name": "Yerevan TV Tower",
+          "name_hy": "Երևանի հեռուստաաշտարակ",
           "lat": 40.1713,
           "lon": 44.5363,
           "kind": "tower"
         },
         {
           "name": "Republic Square",
+          "name_hy": "Հանրապետության հրապարակ",
           "lat": 40.1778,
           "lon": 44.5128,
           "kind": "square"
         },
         {
           "name": "Karen Demirchyan Complex",
+          "name_hy": "Կարեն Դեմիրճյան համալիր",
           "lat": 40.1881,
           "lon": 44.4833,
           "kind": "building"
         },
         {
           "name": "Erebuni Fortress",
+          "name_hy": "Էրեբունի ամրոց",
           "lat": 40.1406,
           "lon": 44.5381,
           "kind": "monument"
         },
         {
           "name": "Zvartnots Airport",
+          "name_hy": "Զվարթնոց օդանավակայան",
           "lat": 40.1472,
           "lon": 44.3958,
           "kind": "airport"
         },
         {
           "name": "Garni Temple",
+          "name_hy": "Գառնիի տաճար",
           "lat": 40.1124,
           "lon": 44.7303,
           "kind": "monument"
         }
-      ]
+      ],
+      "name_hy": "Երևան"
     }
   ]
 }

@@ -9,9 +9,11 @@ export async function fetchConditions({ lat, lon }, signal) {
     res = await fetch(url, { signal })
   } catch (e) {
     if (signal?.aborted) throw e
-    throw new Error('Weather service unreachable (offline or blocked).')
+    throw Object.assign(new Error('Weather service unreachable (offline or blocked).'), { code: 'wx.unreachable' })
   }
-  if (!res.ok) throw new Error(res.status === 429 ? 'Weather service is rate-limiting, try again shortly.' : `Weather HTTP ${res.status}`)
+  if (!res.ok) {
+    throw Object.assign(new Error(`Weather HTTP ${res.status}`), { code: res.status === 429 ? 'wx.rate' : 'wx.failed' })
+  }
   const data = await res.json()
   const h = data.hourly
   const hours = h.time.map((t, i) => ({

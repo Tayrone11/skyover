@@ -23,7 +23,7 @@ export function useTleGroup(group) {
       .then((r) => setState({ status: 'ready', group, ...r }))
       .catch((e) => {
         if (ctrl.signal.aborted) return
-        setState({ status: 'error', group, sats: [], error: e.message, details: e.details })
+        setState({ status: 'error', group, sats: [], error: e.code ?? 'tle.failed', details: e.details })
       })
     return () => ctrl.abort()
   }, [group, reloadKey, force])
@@ -46,7 +46,7 @@ export function useConditions(observer) {
       .then((data) => setState({ status: 'ready', data }))
       .catch((e) => {
         if (ctrl.signal.aborted) return
-        setState({ status: 'error', error: e.message || 'Weather unavailable' })
+        setState({ status: 'error', error: e.code ?? 'wx.failed' })
       })
     return () => ctrl.abort()
   }, [lat, lon])

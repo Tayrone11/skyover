@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2 } from 'lucide-react'
+import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2, Download, Languages } from 'lucide-react'
 import LocationBar from './components/LocationBar.jsx'
 import { DEFAULT_LOCATION } from './config/defaults.js'
 import MapView from './components/MapView.jsx'
@@ -12,6 +12,9 @@ import SatelliteInfo, { SatellitePicker } from './components/SatelliteInfo.jsx'
 import { GROUPS } from './lib/tle.js'
 import { useNow, useTleGroup, useConditions } from './lib/hooks.js'
 import { satState, toGeodetic, predictPasses } from './lib/orbit.js'
+import { standardMagnitude } from './lib/brightness.js'
+import { useInstallPrompt } from './lib/install.js'
+import { useI18n } from './i18n/core.js'
 import { cityFor, landmarkBearings } from './lib/landmarks.js'
 
 const PREFS_KEY = 'skyover:prefs'
@@ -26,6 +29,8 @@ function loadPrefs() {
 }
 
 export default function App() {
+  const { t, lang, setLang } = useI18n()
+  const install = useInstallPrompt()
   const [initial] = useState(loadPrefs)
   const [location, setLocation] = useState(initial.location ?? DEFAULT_LOCATION)
   const [group, setGroup] = useState(initial.group ?? 'stations')
@@ -56,11 +61,12 @@ export default function App() {
 
   // Recompute passes every 10 minutes (and on satellite/location change).
   const passTick = Math.floor(now.getTime() / 600000)
+  const stdMag = useMemo(() => (sat ? standardMagnitude(sat, group) : null), [sat, group])
   const passes = useMemo(() => {
     if (!sat) return []
     const start = new Date(passTick * 600000 - 15 * 60000)
-    return predictPasses(sat.satrec, location, { start, hours: 48 }).filter((p) => p.setTime.getTime() > passTick * 600000)
-  }, [sat, location, passTick])
+    return predictPasses(sat.satrec, location, { start, hours: 48, standardMag: stdMag?.mag ?? null }).filter((p) => p.setTime.getTime() > passTick * 600000)
+  }, [sat, location, passTick, stdMag])
 
   const domePass = useMemo(() => {
     const t = now.getTime()
@@ -88,35 +94,45 @@ export default function App() {
         </h1>
         <select value={group} onChange={(e) => changeGroup(e.target.value)} aria-label="Satellite group"
           className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm focus:border-cyan-500 focus:outline-none">
-          {GROUPS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
+          {GROUPS.map((g) => <option key={g.id} value={g.id}>{t(`group.${g.id}`)}</option>)}
         </select>
-        <button onClick={refreshTle} title="Refresh orbital data"
+        <button onClick={refreshTle} title={t('header.refresh')} aria-label={t('header.refresh')}
           className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800">
           <RefreshCw className={`size-4 ${tle.status === 'loading' ? 'animate-spin' : ''}`} />
         </button>
-        <button onClick={() => setLandmarkMode((m) => !m)} title="Landmark Mode"
+        <button onClick={() => setLandmarkMode((m) => !m)} title={t('header.landmarks')} aria-pressed={landmarkMode}
           className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-sm ${landmarkMode ? 'border-amber-500/50 text-amber-300' : 'border-slate-700 text-slate-400'}`}>
-          <Landmark className="size-4" /> <span className="hidden sm:inline">Landmarks</span>
+          <Landmark className="size-4" /> <span className="hidden sm:inline">{t('header.landmarks')}</span>
         </button>
+        <button onClick={() => setLang(lang === 'hy' ? 'en' : 'hy')} title={t('header.lang')} lang={lang === 'hy' ? 'en' : 'hy'}
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1.5 text-sm text-slate-300 hover:bg-slate-800">
+          <Languages className="size-4" /> {lang === 'hy' ? 'EN' : 'ՀԱՅ'}
+        </button>
+        {install.available && (
+          <button onClick={install.prompt}
+            className="inline-flex items-center gap-1 rounded-lg bg-cyan-600 px-2 py-1.5 text-sm font-medium text-white hover:bg-cyan-500">
+            <Download className="size-4" /> <span className="hidden sm:inline">{t('header.install')}</span>
+          </button>
+        )}
       </header>
 
       <LocationBar location={location} onChange={(l) => { setLocation(l); setSelectedPassId(null) }} />
 
       {tle.status === 'loading' && !tle.sats.length && (
         <div className="flex items-center gap-2 rounded-xl border border-slate-800 p-3 text-sm text-slate-400">
-          <Loader2 className="size-4 animate-spin" /> Loading orbital data from CelesTrak…
+          <Loader2 className="size-4 animate-spin" /> {t('tle.loading')}
         </div>
       )}
       {tle.status === 'error' && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
-          <div className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4" /> {tle.error}</div>
+          <div className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4" /> {t(tle.error)}</div>
           {tle.details?.length > 0 && <div className="mt-1 text-xs text-amber-200/70">{tle.details.join(' · ')}</div>}
-          <button onClick={refreshTle} className="mt-2 rounded-lg border border-amber-500/40 px-3 py-1 text-xs hover:bg-amber-500/10">Try again</button>
+          <button onClick={refreshTle} className="mt-2 rounded-lg border border-amber-500/40 px-3 py-1 text-xs hover:bg-amber-500/10">{t('tle.retry')}</button>
         </div>
       )}
       {tle.warning && (
         <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-200">
-          <AlertTriangle className="size-4" /> {tle.warning}
+          <AlertTriangle className="size-4" /> {t(tle.warning)}
         </div>
       )}
 
@@ -124,16 +140,17 @@ export default function App() {
         <>
           <SatellitePicker sats={tle.sats} selectedId={sat?.id} onSelect={selectSat} />
           <TonightCard passes={passes} conditions={conditions} now={now} timeZone={timeZone} satName={sat?.name}
-            landmarks={landmarks} landmarkMode={landmarkMode} onSelect={setSelectedPassId} />
+            landmarks={landmarks} landmarkMode={landmarkMode} onSelect={setSelectedPassId}
+            magEstimated={stdMag?.estimated} location={location} />
           <SatelliteInfo sat={sat} state={state} />
         </>
       )}
 
       <div className="relative h-[45vh] min-h-72 overflow-hidden rounded-xl border border-slate-800">
         <MapView observer={location} sat={sat} state={state} sats={tle.sats} now={now} follow={follow} onSelect={selectSat} />
-        <button onClick={() => setFollow((f) => !f)} title="Follow satellite"
+        <button onClick={() => setFollow((f) => !f)} title={t('map.follow')}
           className={`absolute right-2 top-2 z-[1000] inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs backdrop-blur ${follow ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-200' : 'border-slate-700 bg-slate-900/80 text-slate-300'}`}>
-          <LocateFixed className="size-3.5" /> Follow
+          <LocateFixed className="size-3.5" /> {t('map.follow')}
         </button>
       </div>
 
@@ -141,8 +158,8 @@ export default function App() {
         <div className="flex flex-col gap-3">
           <section className="rounded-xl border border-slate-800 bg-space-900/80 p-3">
             <div className="mb-1 flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Sky dome</h2>
-              <span className="flex items-center gap-1 text-xs text-slate-400">Now <ConditionsBadge conditions={conditions} date={now} /></span>
+              <h2 className="text-sm font-semibold">{t('dome.title')}</h2>
+              <span className="flex items-center gap-1 text-xs text-slate-400">{t('dome.now')} <ConditionsBadge conditions={conditions} date={now} /></span>
             </div>
             <SkyDome state={state} pass={domePass} landmarks={landmarks} landmarkMode={landmarkMode} timeZone={timeZone} satName={sat?.name} />
           </section>
@@ -151,13 +168,14 @@ export default function App() {
         <PassList passes={passes} now={now} conditions={conditions} timeZone={timeZone}
           selectedId={domePass?.id} onSelect={setSelectedPassId}
           visibleOnly={visibleOnly} onToggleVisible={() => setVisibleOnly((v) => !v)}
-          landmarks={landmarks} landmarkMode={landmarkMode} computing={tle.status === 'loading' && !tle.sats.length} />
+          landmarks={landmarks} landmarkMode={landmarkMode} computing={tle.status === 'loading' && !tle.sats.length}
+          satName={sat?.name} magEstimated={stdMag?.estimated} location={location} />
       </div>
 
       <footer className="pb-4 pt-2 text-center text-xs text-slate-600">
-        Orbital data: CelesTrak{tle.source ? ` (${tle.source}${dataAge !== null ? `, ${dataAge} min old` : ''})` : ''} · Weather: Open-Meteo
-        {conditions.status === 'error' && <span className="text-amber-400/80"> · {conditions.error}</span>}
-        {' '}· No ads, no tracking, no login.
+        {t('footer.data')}{tle.source ? ` (${t('footer.age', { src: t(`src.${tle.source}`), n: dataAge ?? 0 })})` : ''} · {t('footer.weather')}
+        {conditions.status === 'error' && <span className="text-amber-400/80"> · {t(conditions.error)}</span>}
+        {' '}· {t('footer.free')}
       </footer>
     </div>
   )

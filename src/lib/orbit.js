@@ -3,6 +3,7 @@ import {
   degreesLat, degreesLong, degreesToRadians, radiansToDegrees,
   sunPos, jday, shadowFraction,
 } from 'satellite.js'
+import { apparentMagnitude } from './brightness.js'
 
 const AU_KM = 149597870.7
 const MIN = 60 * 1000
@@ -119,6 +120,7 @@ export function predictPasses(satrec, observer, {
   minElevation = 15,
   stepSec = 30,
   darkSunElevation = -6,
+  standardMag = null,
 } = {}) {
   const gd = toGeodetic(observer)
   const t0 = start.getTime()
@@ -144,7 +146,7 @@ export function predictPasses(satrec, observer, {
       riseMs = refineCrossing(satrec, gd, prevT, t, true)
     } else if (!up && prevUp && riseMs !== null) {
       const setMs = refineCrossing(satrec, gd, prevT, t, false)
-      const pass = describePass(satrec, gd, riseMs, setMs, minElevation, darkSunElevation)
+      const pass = describePass(satrec, gd, riseMs, setMs, minElevation, darkSunElevation, standardMag)
       if (pass && pass.maxEl >= minElevation) passes.push(pass)
       riseMs = null
     }
@@ -154,7 +156,7 @@ export function predictPasses(satrec, observer, {
   return passes
 }
 
-function describePass(satrec, gd, riseMs, setMs, minElevation, darkSunElevation) {
+function describePass(satrec, gd, riseMs, setMs, minElevation, darkSunElevation, standardMag) {
   const n = Math.max(12, Math.min(180, Math.round((setMs - riseMs) / 5000)))
   const dt = (setMs - riseMs) / n
   const path = []
@@ -173,7 +175,7 @@ function describePass(satrec, gd, riseMs, setMs, minElevation, darkSunElevation)
       if (visStart === null) visStart = ms
       visEnd = ms
     }
-    path.push({ t: ms, az: s.az, el: s.el, sunlit, visible })
+    path.push({ t: ms, az: s.az, el: s.el, sunlit, visible, eci: visible && standardMag != null ? s.eci : undefined })
     if (!max || s.el > max.el) max = { t: ms, az: s.az, el: s.el, rangeKm: s.rangeKm, altKm: s.altKm }
   }
   const rise = path[0]
@@ -181,6 +183,15 @@ function describePass(satrec, gd, riseMs, setMs, minElevation, darkSunElevation)
   // The part of the pass you can actually see (sunlit, dark sky, above minElevation).
   const vis = path.filter((p) => p.visible)
   const visPeak = vis.reduce((a, b) => (b.el > a.el ? b : a), vis[0] ?? null)
+  // Brightest moment of the visible part (usually near the peak, but phase angle matters).
+  let magnitude = null
+  if (standardMag != null) {
+    for (const p of vis) {
+      const m = apparentMagnitude(standardMag, p.eci, gd, new Date(p.t))
+      if (magnitude === null || m < magnitude) magnitude = m
+    }
+  }
+  for (const p of path) delete p.eci
   return {
     id: `${satrec.satnum}-${riseMs}`,
     riseTime: new Date(riseMs),
@@ -200,6 +211,7 @@ function describePass(satrec, gd, riseMs, setMs, minElevation, darkSunElevation)
     visibleMaxEl: visPeak?.el ?? null,
     visibleMaxAz: visPeak?.az ?? null,
     visibleMaxTime: visPeak ? new Date(visPeak.t) : null,
+    magnitude,
     path,
   }
 }
