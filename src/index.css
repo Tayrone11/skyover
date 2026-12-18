@@ -4,6 +4,8 @@
   --color-space-950: #05070d;
   --color-space-900: #0a0f1c;
   --color-space-800: #111827;
+  /* A touch lighter than Tailwind's slate-500 so small grey text passes WCAG AA (4.5:1) on our dark panels. */
+  --color-slate-500: #6f82a0;
 }
 
 html, body, #root { height: 100%; }
@@ -17,7 +19,7 @@ body {
 
 /* Leaflet dark tweaks */
 .leaflet-container { background: #05070d; font: inherit; }
-.leaflet-control-attribution { background: rgba(5,7,13,.7) !important; color: #64748b !important; }
+.leaflet-control-attribution { background: rgba(5,7,13,.7) !important; color: #8a9bb4 !important; }
 .leaflet-control-attribution a { color: #67e8f9 !important; }
 .leaflet-bar a { background: #0f172a !important; color: #e2e8f0 !important; border-color: #1e293b !important; }
 .leaflet-tooltip.sat-tip { background: #0f172a; color: #e2e8f0; border: 1px solid #155e75; box-shadow: none; }

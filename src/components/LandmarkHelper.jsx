@@ -54,7 +54,7 @@ export default function LandmarkHelper({ source, landmarks, landmarkMode, state,
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-slate-600">{t('look.source', { src: t(source === 'curated' ? 'look.srcCurated' : 'look.srcWikidata') })}</p>
+          <p className="mt-2 text-[11px] text-slate-500">{t('look.source', { src: t(source === 'curated' ? 'look.srcCurated' : 'look.srcWikidata') })}</p>
         </div>
       ) : (
         <p className="mt-2 text-xs text-slate-500">{t('look.none')}</p>

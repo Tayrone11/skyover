@@ -219,7 +219,7 @@ export default function App() {
           <Info className="size-4" />
         </button>
         {install.available && (
-          <button onClick={install.prompt}
+          <button onClick={install.prompt} aria-label={t('header.install')} title={t('header.install')}
             className="inline-flex items-center gap-1 rounded-lg bg-cyan-600 px-2 py-1.5 text-sm font-medium text-white hover:bg-cyan-500">
             <Download className="size-4" /> <span className="hidden sm:inline">{t('header.install')}</span>
           </button>
@@ -275,7 +275,7 @@ export default function App() {
       )}
 
       <div className="relative h-[45vh] min-h-72 overflow-hidden rounded-xl border border-slate-800">
-        <Suspense fallback={<div className="flex h-full items-center justify-center text-slate-600"><Loader2 className="size-5 animate-spin" /></div>}>
+        <Suspense fallback={<div className="flex h-full items-center justify-center text-slate-500"><Loader2 className="size-5 animate-spin" /></div>}>
           <MapView observer={location} sat={sat} state={state} sats={tle.sats} now={now} follow={follow} onSelect={selectSat} />
         </Suspense>
         <button onClick={() => setFollow((f) => !f)} title={t('map.follow')}
@@ -310,7 +310,7 @@ export default function App() {
         </div>
       </div>
 
-      <footer className="pb-4 pt-2 text-center text-xs text-slate-600">
+      <footer className="pb-4 pt-2 text-center text-xs text-slate-500">
         {t('footer.data')}{tle.source ? ` (${t('footer.age', { src: t(`src.${tle.source}`), n: dataAge ?? 0 })})` : ''} · {t('footer.weather')}
         {conditions.status === 'error' && <span className="text-amber-400/80"> · {t(conditions.error)}</span>}
         {conditions.status === 'ready' && conditions.data.stale && <span className="text-amber-400/80"> · {t('wx.stale')}</span>}

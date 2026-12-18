@@ -1,6 +1,6 @@
 // SkyOver service worker: keeps the app shell available offline.
 // Live data (CelesTrak, Open-Meteo, map tiles) is never cached here; orbital data
-// already has its own 6-hour localStorage cache in the app.
+// has its own cache in the app (IndexedDB, refreshed at most every 2-6 hours).
 const CACHE = 'skyover-shell-v1'
 const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg', './icon-192.png']
 
