@@ -12,6 +12,10 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Each deploy has new hashed file names: drop the old ones so the cache does not grow forever.
+      // The current version's files are cached again the next time they are loaded.
+      .then(() => caches.open(CACHE))
+      .then((c) => c.keys().then((reqs) => Promise.all(reqs.filter((r) => new URL(r.url).pathname.includes('/assets/')).map((r) => c.delete(r)))))
       .then(() => self.clients.claim()),
   )
 })
