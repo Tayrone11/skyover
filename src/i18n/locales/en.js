@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Landmarks',
     'header.install': 'Install app',
     'header.language': 'Language',
+    'net.offline': "You're offline. Predictions still work from saved orbit data; weather and map tiles will return when you reconnect.",
     'find.placeholder': 'Find any satellite: name or NORAD #',
     'find.button': 'Search all satellites',
     'find.hint': 'Not in this list. Press Enter to search all satellites.',

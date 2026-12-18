@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Orientierungspunkte',
     'header.install': 'Installieren',
     'header.language': 'Sprache',
+    'net.offline': 'Du bist offline. Vorhersagen funktionieren mit gespeicherten Bahndaten; Wetter und Karte kommen zurück, sobald du wieder online bist.',
     'find.placeholder': 'Beliebigen Satelliten finden: Name oder NORAD-Nr.',
     'find.button': 'Alle Satelliten durchsuchen',
     'find.hint': 'Nicht in dieser Liste. Enter drücken, um alle Satelliten zu durchsuchen.',

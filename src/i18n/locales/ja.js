@@ -7,6 +7,7 @@ export default {
     'header.landmarks': '目印',
     'header.install': 'インストール',
     'header.language': '言語',
+    'net.offline': 'オフラインです。保存済みの軌道データで予測は動作します。天気と地図は再接続すると戻ります。',
     'find.placeholder': '衛星を検索：名前またはNORAD番号',
     'find.button': 'すべての衛星から検索',
     'find.hint': 'この一覧にはありません。Enterですべての衛星から検索します。',

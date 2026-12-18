@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/core.js'
+import { useReducedMotion } from '../lib/hooks.js'
 
 const SIZE = 340
 const C = SIZE / 2
@@ -13,6 +14,7 @@ function project(az, el, clamp = true) {
 
 export default function SkyDome({ state, pass, landmarks = [], landmarkMode, timeZone, satName }) {
   const { t, time, lmName } = useI18n()
+  const reduceMotion = useReducedMotion()
   const above = state && state.el > 0
   const pathPts = pass?.path ?? []
   const arc = pathPts.map((p) => project(p.az, p.el).join(',')).join(' ')
@@ -94,7 +96,7 @@ export default function SkyDome({ state, pass, landmarks = [], landmarkMode, tim
           return (
             <g>
               <circle cx={x} cy={y} r="11" fill="#22d3ee" fillOpacity="0.15">
-                <animate attributeName="r" values="7;14;7" dur="2s" repeatCount="indefinite" />
+                {!reduceMotion && <animate attributeName="r" values="7;14;7" dur="2s" repeatCount="indefinite" />}
               </circle>
               <circle cx={x} cy={y} r="5" fill="#67e8f9" stroke="#ecfeff" strokeWidth="1.5" />
             </g>

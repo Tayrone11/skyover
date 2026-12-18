@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Referencias',
     'header.install': 'Instalar',
     'header.language': 'Idioma',
+    'net.offline': 'Estás sin conexión. Las predicciones funcionan con las órbitas guardadas; el tiempo y el mapa volverán al reconectar.',
     'find.placeholder': 'Buscar cualquier satélite: nombre o n.º NORAD',
     'find.button': 'Buscar en todos los satélites',
     'find.hint': 'No está en esta lista. Pulsa Intro para buscar en todos los satélites.',

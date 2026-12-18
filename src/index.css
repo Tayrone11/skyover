@@ -22,3 +22,18 @@ body {
 .leaflet-bar a { background: #0f172a !important; color: #e2e8f0 !important; border-color: #1e293b !important; }
 .leaflet-tooltip.sat-tip { background: #0f172a; color: #e2e8f0; border: 1px solid #155e75; box-shadow: none; }
 .leaflet-tooltip.sat-tip::before { display: none; }
+
+/* Keyboard focus: always visible, never on mouse click */
+:where(button, a, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

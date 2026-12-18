@@ -99,7 +99,7 @@ export default function LocationBar({ location, onChange }) {
       {open && (
         <div className="mt-3 space-y-3">
           <form onSubmit={runSearch} className="flex gap-2">
-            <input className={input} placeholder={t('loc.search')} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search place" />
+            <input className={input} placeholder={t('loc.search')} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('loc.search')} />
             <button className="rounded-lg bg-cyan-600 px-3 text-sm font-medium text-white hover:bg-cyan-500">{t('loc.searchBtn')}</button>
           </form>
           {results.length > 0 && (
@@ -115,9 +115,9 @@ export default function LocationBar({ location, onChange }) {
             </ul>
           )}
           <form onSubmit={applyManual} className="grid grid-cols-3 gap-2">
-            <input className={input} inputMode="decimal" placeholder={t('loc.lat')} value={manual.lat} onChange={(e) => setManual({ ...manual, lat: e.target.value })} aria-label="Latitude" />
-            <input className={input} inputMode="decimal" placeholder={t('loc.lon')} value={manual.lon} onChange={(e) => setManual({ ...manual, lon: e.target.value })} aria-label="Longitude" />
-            <input className={input} inputMode="decimal" placeholder={t('loc.elev')} value={manual.elevation} onChange={(e) => setManual({ ...manual, elevation: e.target.value })} aria-label="Elevation in meters" />
+            <input className={input} inputMode="decimal" placeholder={t('loc.lat')} value={manual.lat} onChange={(e) => setManual({ ...manual, lat: e.target.value })} aria-label={t('loc.lat')} />
+            <input className={input} inputMode="decimal" placeholder={t('loc.lon')} value={manual.lon} onChange={(e) => setManual({ ...manual, lon: e.target.value })} aria-label={t('loc.lon')} />
+            <input className={input} inputMode="decimal" placeholder={t('loc.elev')} value={manual.elevation} onChange={(e) => setManual({ ...manual, elevation: e.target.value })} aria-label={t('loc.elev')} />
             <button className="col-span-3 rounded-lg border border-slate-700 py-2 text-sm hover:bg-slate-800">{t('loc.useCoords')}</button>
           </form>
           <button className="text-xs text-slate-400 underline hover:text-slate-200" onClick={() => { onChange(DEFAULT_LOCATION); setOpen(false) }}>

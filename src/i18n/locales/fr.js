@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Repères',
     'header.install': 'Installer',
     'header.language': 'Langue',
+    'net.offline': 'Vous êtes hors ligne. Les prévisions fonctionnent avec les orbites enregistrées ; la météo et la carte reviendront à la reconnexion.',
     'find.placeholder': 'Trouver un satellite : nom ou n° NORAD',
     'find.button': 'Rechercher parmi tous les satellites',
     'find.hint': 'Absent de cette liste. Appuyez sur Entrée pour chercher parmi tous les satellites.',

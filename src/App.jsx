@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2, Download, Languages, Info } from 'lucide-react'
+import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2, Download, Languages, Info, WifiOff } from 'lucide-react'
 import AboutDialog from './components/AboutDialog.jsx'
 import TonightStrip from './components/TonightStrip.jsx'
 import ShareButton from './components/ShareButton.jsx'
@@ -14,7 +14,7 @@ import TonightCard from './components/TonightCard.jsx'
 import LandmarkHelper from './components/LandmarkHelper.jsx'
 import SatelliteInfo, { SatellitePicker } from './components/SatelliteInfo.jsx'
 import { GROUPS, parseSearchGroup } from './lib/tle.js'
-import { useNow, useTleGroup, useConditions } from './lib/hooks.js'
+import { useNow, useTleGroup, useConditions, useOnline } from './lib/hooks.js'
 import { satState, toGeodetic, predictPasses } from './lib/orbit.js'
 import { standardMagnitude } from './lib/brightness.js'
 import { useInstallPrompt } from './lib/install.js'
@@ -58,8 +58,14 @@ export default function App() {
   }, [location, group, landmarkMode, visibleOnly, selectedSatId])
 
   const now = useNow(1000)
+  const online = useOnline()
   const [tle, refreshTle] = useTleGroup(group)
   const conditions = useConditions(location)
+  // Coming back online after a failed load: try again without making the user press Retry.
+  const tleFailed = tle.status === 'error' || !!tle.warning
+  useEffect(() => {
+    if (online && tleFailed) refreshTle()
+  }, [online]) // eslint-disable-line react-hooks/exhaustive-deps
   const timeZone = conditions.status === 'ready' ? conditions.data.timezone : undefined
 
   const sat = useMemo(() => {
@@ -146,6 +152,11 @@ export default function App() {
       <LocationBar location={location} onChange={(l) => { setLocation(l); setSelectedPassId(null) }} />
       <TonightStrip location={location} now={now} timeZone={timeZone} />
 
+      {!online && (
+        <div role="status" className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 p-2 text-xs text-slate-300">
+          <WifiOff className="size-4 shrink-0 text-slate-400" /> {t('net.offline')}
+        </div>
+      )}
       {tle.status === 'loading' && !tle.sats.length && (
         <div className="flex items-center gap-2 rounded-xl border border-slate-800 p-3 text-sm text-slate-400">
           <Loader2 className="size-4 animate-spin" /> {t('tle.loading')}

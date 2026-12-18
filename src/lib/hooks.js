@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useSyncExternalStore } from 'react'
 import { loadGroup } from './tle.js'
 import { fetchConditions } from './weather.js'
 import { fetchWorldLandmarks } from './worldLandmarks.js'
@@ -73,4 +73,32 @@ export function useWorldLandmarks(observer, lang, enabled) {
     return () => { clearTimeout(timer); ctrl.abort() }
   }, [lat, lon, lang, enabled])
   return enabled ? state : IDLE
+}
+
+function subscribeMedia(query) {
+  return (cb) => {
+    const mq = window.matchMedia(query)
+    mq.addEventListener('change', cb)
+    return () => mq.removeEventListener('change', cb)
+  }
+}
+const reducedMotionSub = subscribeMedia('(prefers-reduced-motion: reduce)')
+
+/** True when the user asked the OS for less motion. */
+export function useReducedMotion() {
+  return useSyncExternalStore(reducedMotionSub, () => window.matchMedia('(prefers-reduced-motion: reduce)').matches, () => false)
+}
+
+function subscribeOnline(cb) {
+  window.addEventListener('online', cb)
+  window.addEventListener('offline', cb)
+  return () => {
+    window.removeEventListener('online', cb)
+    window.removeEventListener('offline', cb)
+  }
+}
+
+/** Browser connectivity (navigator.onLine), live. */
+export function useOnline() {
+  return useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true)
 }
