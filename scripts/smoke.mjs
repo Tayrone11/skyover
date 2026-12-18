@@ -109,6 +109,8 @@ try {
   check('share link opens the shared place', shared.text.includes('Paris, France'))
   check('share link selects the shared satellite', shared.text.includes('CSS (TIANHE)'))
   check('share params are cleared from the address bar', shared.search === '', shared.search)
+  const savedAfter = await page.evaluate(() => JSON.parse(localStorage.getItem('skyover:prefs') || '{}'))
+  check("a shared link does not overwrite the visitor's saved place", !savedAfter.location || !/Paris/.test(savedAfter.location.name), savedAfter.location?.name)
   check('share link: no console errors', problems.length === 0, problems.slice(0, 3).join(' | '))
 } finally {
   await browser.close()

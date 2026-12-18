@@ -37,7 +37,8 @@ function loadPrefs() {
     saved = JSON.parse(localStorage.getItem(PREFS_KEY)) ?? {}
   } catch { /* ignore */ }
   // A shared link (?lat=&lon=&g=&sat=) wins over saved settings for this visit.
-  return { ...saved, ...parseShareParams(window.location.search) }
+  const shared = parseShareParams(window.location.search)
+  return { ...saved, ...shared, saved, shared }
 }
 
 export default function App() {
@@ -57,9 +58,14 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ location, group, landmarkMode, visibleOnly, satId: selectedSatId }))
+      // Opening a friend's link must not replace your own saved place: values that still
+      // come straight from the link are saved as they were before it.
+      const own = (key, value) => (initial.shared[key] !== undefined && value === initial.shared[key] ? initial.saved[key] : value)
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        location: own('location', location), group: own('group', group), landmarkMode, visibleOnly, satId: own('satId', selectedSatId),
+      }))
     } catch { /* ignore */ }
-  }, [location, group, landmarkMode, visibleOnly, selectedSatId])
+  }, [location, group, landmarkMode, visibleOnly, selectedSatId, initial])
 
   const now = useNow(1000)
   const online = useOnline()
