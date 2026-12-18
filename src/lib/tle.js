@@ -1,5 +1,6 @@
 import { twoline2satrec } from 'satellite.js'
 import { fetchRetry } from './net.js'
+import { getItem, setItem, removeItem } from './store.js'
 
 export const GROUPS = [
   { id: 'stations', label: 'Space stations (ISS, Tiangong)' },
@@ -9,6 +10,9 @@ export const GROUPS = [
 ]
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000
+// CelesTrak updates element sets every couple of hours and refuses repeat downloads of the same
+// data, so even a manual Refresh does not download again within this window.
+export const MIN_REFRESH_MS = 2 * 60 * 60 * 1000
 const CACHE_PREFIX = 'skyover:tle:'
 
 /**
@@ -62,32 +66,17 @@ function sources(group) {
   return list
 }
 
-function readCache(group) {
-  try {
-    const raw = localStorage.getItem(CACHE_PREFIX + group)
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    if (typeof parsed?.text !== 'string' || typeof parsed?.fetchedAt !== 'number') return null
-    return parsed
-  } catch {
-    return null
-  }
+async function readCache(group) {
+  const entry = await getItem(CACHE_PREFIX + group)
+  return typeof entry?.text === 'string' && typeof entry?.fetchedAt === 'number' ? entry : null
 }
 
-function writeCache(group, text) {
+async function writeCache(group, text) {
   const entry = { text, fetchedAt: Date.now() }
-  try {
-    localStorage.setItem(CACHE_PREFIX + group, JSON.stringify(entry))
-  } catch {
-    // Quota exceeded (Starlink is large): drop other groups' caches and retry once.
-    try {
-      for (const key of Object.keys(localStorage)) {
-        if (key.startsWith(CACHE_PREFIX) && key !== CACHE_PREFIX + group) localStorage.removeItem(key)
-      }
-      localStorage.setItem(CACHE_PREFIX + group, JSON.stringify(entry))
-    } catch {
-      /* caching is best-effort */
-    }
+  if (!(await setItem(CACHE_PREFIX + group, entry))) {
+    // No room (only possible on the localStorage fallback): drop other groups and retry once.
+    for (const g of GROUPS) if (g.id !== group) await removeItem(CACHE_PREFIX + g.id)
+    await setItem(CACHE_PREFIX + group, entry)
   }
   return entry
 }
@@ -155,9 +144,13 @@ async function fetchText(url, signal, timeoutMs = 15000) {
  * Throws only if no network source and no cached copy are available.
  */
 export async function loadGroup(group, { signal, force = false } = {}) {
-  const cached = readCache(group)
-  if (!force && cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
-    return { sats: parseTle(cached.text), fetchedAt: cached.fetchedAt, source: 'cache', stale: false }
+  const cached = await readCache(group)
+  const age = cached ? Date.now() - cached.fetchedAt : Infinity
+  if (cached && (age < MIN_REFRESH_MS || (!force && age < CACHE_TTL_MS))) {
+    return {
+      sats: parseTle(cached.text), fetchedAt: cached.fetchedAt, source: 'cache', stale: false,
+      info: force ? 'tle.upToDate' : undefined,
+    }
   }
 
   const errors = []
@@ -167,7 +160,7 @@ export async function loadGroup(group, { signal, force = false } = {}) {
       // Starlink is ~1.8 MB: give it (and the slower proxy) more time.
       const big = group === 'starlink'
       const text = await fetchText(src.url, signal, (big ? 40000 : 15000) * (src.name === 'CORS proxy' ? 1.5 : 1))
-      const entry = writeCache(group, text)
+      const entry = await writeCache(group, text)
       return { sats: parseTle(text), fetchedAt: entry.fetchedAt, source: src.name, stale: false }
     } catch (e) {
       if (signal?.aborted) throw e

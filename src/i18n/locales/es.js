@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Referencias',
     'header.install': 'Instalar',
     'header.language': 'Idioma',
+    'tle.upToDate': 'Los datos orbitales ya están al día (descargados hace {n} min). CelesTrak los actualiza cada pocas horas, así que aún no hay nada más nuevo.',
     'tle.limited': 'CelesTrak está limitando las descargas de este grupo desde tu conexión (rechaza repetir los mismos datos durante hasta dos horas). Prueba otro grupo o vuelve más tarde.',
     'scan.trainsTitle': 'Trenes Starlink en las próximas 24 horas',
     'scan.trainsSub': 'Los lanzamientos recientes aún en órbita baja parecen una fila de estrellas en movimiento.',

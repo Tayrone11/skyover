@@ -7,6 +7,7 @@ export default {
     'header.landmarks': '目印',
     'header.install': 'インストール',
     'header.language': '言語',
+    'tle.upToDate': '軌道データはすでに最新です（{n}分前に取得）。CelesTrakの更新は数時間ごとなので、まだ新しいデータはありません。',
     'tle.limited': 'CelesTrakがお使いの回線からのこのグループのダウンロードを制限しています（同じデータの再ダウンロードは最大2時間拒否されます）。別のグループを選ぶか、後でもう一度お試しください。',
     'scan.trainsTitle': '今後24時間のスターリンク・トレイン',
     'scan.trainsSub': '打ち上げ直後でまだ低い軌道にある衛星は、動く星の列のように見えます。',

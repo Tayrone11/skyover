@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Repères',
     'header.install': 'Installer',
     'header.language': 'Langue',
+    'tle.upToDate': 'Les données orbitales sont déjà à jour (téléchargées il y a {n} min). CelesTrak les met à jour toutes les quelques heures : rien de plus récent pour l’instant.',
     'tle.limited': 'CelesTrak limite le téléchargement de ce groupe depuis votre connexion (il refuse de renvoyer les mêmes données pendant jusqu’à deux heures). Essayez un autre groupe ou revenez plus tard.',
     'scan.trainsTitle': 'Trains Starlink des prochaines 24 h',
     'scan.trainsSub': 'Les lancements récents encore en orbite basse ressemblent à une file d’étoiles en mouvement.',

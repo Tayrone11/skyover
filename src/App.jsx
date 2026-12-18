@@ -245,6 +245,11 @@ export default function App() {
             : <button onClick={refreshTle} className="mt-2 rounded-lg border border-amber-500/40 px-3 py-1 text-xs hover:bg-amber-500/10">{t('tle.retry')}</button>}
         </div>
       )}
+      {tle.info && (
+        <div role="status" className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 p-2 text-xs text-slate-300">
+          <Info className="size-4 shrink-0 text-cyan-400" /> {t(tle.info, { n: Math.max(1, Math.round((now.getTime() - tle.fetchedAt) / 60000)) })}
+        </div>
+      )}
       {tle.warning && (
         <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-200">
           <AlertTriangle className="size-4" /> {t(tle.warning)}

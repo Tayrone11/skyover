@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Landmarks',
     'header.install': 'Install app',
     'header.language': 'Language',
+    'tle.upToDate': 'Orbital data is already up to date (downloaded {n} min ago). CelesTrak updates it every few hours, so there is nothing newer yet.',
     'tle.limited': 'CelesTrak is limiting downloads of this group from your connection (it refuses repeat downloads of the same data for up to two hours). Try another group, or come back later.',
     'scan.trainsTitle': 'Starlink trains in the next 24 hours',
     'scan.trainsSub': 'Fresh launches still in low orbit look like a line of moving stars.',

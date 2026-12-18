@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from 'react'
 import { loadGroup } from './tle.js'
 import { fetchConditions } from './weather.js'
 import { fetchWorldLandmarks } from './worldLandmarks.js'
@@ -16,11 +16,13 @@ export function useNow(intervalMs = 1000) {
 export function useTleGroup(group) {
   const [state, setState] = useState({ status: 'loading', sats: [], group })
   const [reloadKey, setReloadKey] = useState(0)
-  const [force, setForce] = useState(false)
+  const forceRef = useRef(false) // a Refresh press applies to the next load only
 
   useEffect(() => {
     const ctrl = new AbortController()
-    setState((s) => ({ ...s, status: 'loading', group, error: null }))
+    const force = forceRef.current
+    forceRef.current = false
+    setState((s) => ({ ...s, status: 'loading', group, error: null, info: null }))
     loadGroup(group, { signal: ctrl.signal, force })
       .then((r) => setState({ status: 'ready', group, ...r }))
       .catch((e) => {
@@ -28,10 +30,10 @@ export function useTleGroup(group) {
         setState({ status: 'error', group, sats: [], error: e.code ?? 'tle.failed', details: e.details })
       })
     return () => ctrl.abort()
-  }, [group, reloadKey, force])
+  }, [group, reloadKey])
 
   const refresh = useCallback(() => {
-    setForce(true)
+    forceRef.current = true
     setReloadKey((k) => k + 1)
   }, [])
   return [state, refresh]

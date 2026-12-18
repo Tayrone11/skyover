@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Orientierungspunkte',
     'header.install': 'Installieren',
     'header.language': 'Sprache',
+    'tle.upToDate': 'Die Bahndaten sind schon aktuell (vor {n} Min. geladen). CelesTrak aktualisiert sie alle paar Stunden, Neueres gibt es noch nicht.',
     'tle.limited': 'CelesTrak begrenzt Downloads dieser Gruppe von deiner Verbindung (dieselben Daten werden bis zu zwei Stunden nicht erneut geliefert). Probier eine andere Gruppe oder schau später wieder vorbei.',
     'scan.trainsTitle': 'Starlink-Züge in den nächsten 24 Stunden',
     'scan.trainsSub': 'Frisch gestartete Satelliten in niedriger Bahn sehen aus wie eine Kette wandernder Sterne.',
