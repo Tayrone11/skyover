@@ -4,6 +4,8 @@ import AboutDialog from './components/AboutDialog.jsx'
 import TonightStrip from './components/TonightStrip.jsx'
 import ShareButton from './components/ShareButton.jsx'
 import BestPasses from './components/BestPasses.jsx'
+import PassAlert from './components/PassAlert.jsx'
+import { enableNotifications, notify, nextVisiblePass } from './lib/alerts.js'
 import { parseShareParams, clearShareParams } from './lib/share.js'
 import LocationBar from './components/LocationBar.jsx'
 import { DEFAULT_LOCATION } from './config/defaults.js'
@@ -42,7 +44,7 @@ function loadPrefs() {
 }
 
 export default function App() {
-  const { t, time, lang, setLang } = useI18n()
+  const { t, time, dir, lang, setLang } = useI18n()
   const install = useInstallPrompt()
   const [initial] = useState(loadPrefs)
   const [location, setLocation] = useState(initial.location ?? DEFAULT_LOCATION)
@@ -112,6 +114,21 @@ export default function App() {
       ?? null
   }, [passes, selectedPassId, now])
 
+  // Reminders: remembered by satellite + start time (pass ids can shift by a second between recomputes).
+  const [reminder, setReminder] = useState(null) // { satId, start, fired, blocked }
+  const remindPass = async (pass) => {
+    if (reminder && reminder.satId === sat?.id && Math.abs(reminder.start - pass.visibleStart) < 60000) {
+      setReminder(null)
+      return
+    }
+    const allowed = await enableNotifications()
+    setReminder({ satId: sat?.id, start: pass.visibleStart.getTime(), fired: false, blocked: !allowed })
+  }
+  const remindedPass = reminder && reminder.satId === sat?.id
+    ? passes.find((p) => p.visible && Math.abs(p.visibleStart - reminder.start) < 60000) ?? null
+    : null
+  const nextPass = nextVisiblePass(passes, now)
+
   const city = useMemo(() => cityFor(location), [location])
   // Hand-checked city lists win; everywhere else, landmarks come from Wikidata.
   const world = useWorldLandmarks(location, lang, landmarkMode && !city)
@@ -120,6 +137,13 @@ export default function App() {
     [location, city, world.list],
   )
   const landmarkSource = city ? 'curated' : world.status
+
+  useEffect(() => {
+    if (!reminder || reminder.fired || !remindedPass) return
+    if (remindedPass.visibleStart.getTime() - now.getTime() > 5 * 60000) return
+    setReminder((r) => ({ ...r, fired: true }))
+    notify(t('alert.notifTitle', { sat: sat?.name ?? '' }), t('alert.notifBody', { dir: dir(remindedPass.visibleStartAz, landmarks, landmarkMode) }))
+  }, [reminder, remindedPass, now, sat, t, dir, landmarks, landmarkMode])
 
   // What the phone pointer aims at: the satellite itself if it is up, else where the next pass appears.
   const pointerTarget = useMemo(() => {
@@ -184,6 +208,8 @@ export default function App() {
         )}
       </header>
 
+      <PassAlert pass={nextPass} now={now} satName={sat?.name} landmarks={landmarks} landmarkMode={landmarkMode}
+        onShow={() => { setSelectedPassId(nextPass.id); document.getElementById('sky-dome')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }} />
       <LocationBar location={location} onChange={(l) => { setLocation(l); setSelectedPassId(null) }} />
       <TonightStrip location={location} now={now} timeZone={timeZone} />
 
@@ -218,7 +244,7 @@ export default function App() {
         <>
           <TonightCard passes={passes} conditions={conditions} now={now} timeZone={timeZone} satName={sat?.name}
             landmarks={landmarks} landmarkMode={landmarkMode} onSelect={setSelectedPassId}
-            magEstimated={stdMag?.estimated} location={location} />
+            magEstimated={stdMag?.estimated} location={location} reminder={reminder} onRemind={remindPass} />
           <SatelliteInfo sat={sat} state={state} />
         </>
       )}

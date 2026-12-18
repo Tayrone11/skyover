@@ -1,11 +1,11 @@
-import { Sparkles, Clock, Compass, MoonStar } from 'lucide-react'
+import { Sparkles, Clock, Compass, MoonStar, Bell, BellRing } from 'lucide-react'
 import ConditionsBadge from './ConditionsBadge.jsx'
 import BrightnessBadge from './BrightnessBadge.jsx'
 import CalendarButton from './CalendarButton.jsx'
 import { pickBestPass } from '../lib/bestPass.js'
 import { useI18n } from '../i18n/core.js'
 
-export default function TonightCard({ passes, conditions, now, timeZone, satName, landmarks, landmarkMode, onSelect, magEstimated, location }) {
+export default function TonightCard({ passes, conditions, now, timeZone, satName, landmarks, landmarkMode, onSelect, magEstimated, location, reminder, onRemind }) {
   const { t, dir, elev, time, day, countdown, duration } = useI18n()
   const best = pickBestPass(passes, conditions, now)
 
@@ -53,6 +53,15 @@ export default function TonightCard({ passes, conditions, now, timeZone, satName
         <BrightnessBadge magnitude={best.magnitude} estimated={magEstimated} />
         <ConditionsBadge conditions={conditions} date={best.visibleMaxTime} />
         <CalendarButton pass={best} satName={satName} location={location} timeZone={timeZone} landmarks={landmarks} landmarkMode={landmarkMode} />
+        {onRemind && best.visibleStart > now && (() => {
+          const on = reminder && Math.abs(reminder.start - best.visibleStart) < 60000
+          return (
+            <button onClick={() => onRemind(best)} aria-pressed={!!on} title={on && reminder.blocked ? t('alert.blocked') : t('alert.hint')}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs ${on ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200' : 'border-slate-700 text-slate-300 hover:border-cyan-500/50'}`}>
+              {on ? <BellRing className="size-3.5" /> : <Bell className="size-3.5" />} {t(on ? 'alert.armed' : 'alert.arm')}
+            </button>
+          )
+        })()}
       </div>
     </section>
   )
