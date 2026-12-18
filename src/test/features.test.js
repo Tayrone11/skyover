@@ -126,3 +126,28 @@ describe('tonight', () => {
     expect(moonPhase(new Date('2000-01-06T18:14:00Z')).illumination).toBeLessThan(0.01)
   })
 })
+
+import { buildShareUrl, parseShareParams } from '../lib/share.js'
+
+describe('share links', () => {
+  it('round-trips a named place, group and satellite', () => {
+    const url = buildShareUrl('https://x.test/skyover/?old=1#h', {
+      location: { name: 'Paris, France', lat: 48.8566, lon: 2.3522, elevation: 35 }, group: 'visual', satId: '20580',
+    })
+    expect(url).toBe('https://x.test/skyover/?lat=48.86&lon=2.35&alt=40&place=Paris%2C+France&g=visual&sat=20580')
+    const p = parseShareParams(new URL(url).search)
+    expect(p.location).toEqual({ name: 'Paris, France', lat: 48.86, lon: 2.35, elevation: 40 })
+    expect(p.group).toBe('visual')
+    expect(p.satId).toBe('20580')
+  })
+  it('never names or pinpoints "My location"', () => {
+    const url = buildShareUrl('https://x.test/', { location: { name: 'My location', nameKey: 'loc.mine', lat: 40.123456, lon: 44.987654, elevation: 0 } })
+    expect(url).not.toContain('place=')
+    expect(url).toContain('lat=40.12&lon=44.99')
+  })
+  it('ignores bad input', () => {
+    expect(parseShareParams('?lat=999&lon=10&g=nope&sat=abc')).toEqual({})
+    expect(parseShareParams('?lat=10')).toEqual({})
+    expect(parseShareParams('')).toEqual({})
+  })
+})

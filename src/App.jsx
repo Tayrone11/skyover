@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2, Download, Languages, Info } from 'lucide-react'
 import AboutDialog from './components/AboutDialog.jsx'
 import TonightStrip from './components/TonightStrip.jsx'
+import ShareButton from './components/ShareButton.jsx'
+import { parseShareParams, clearShareParams } from './lib/share.js'
 import LocationBar from './components/LocationBar.jsx'
 import { DEFAULT_LOCATION } from './config/defaults.js'
 import MapView from './components/MapView.jsx'
@@ -26,11 +28,12 @@ const PREFS_KEY = 'skyover:prefs'
 const ISS_ID = '25544'
 
 function loadPrefs() {
+  let saved = {}
   try {
-    return JSON.parse(localStorage.getItem(PREFS_KEY)) ?? {}
-  } catch {
-    return {}
-  }
+    saved = JSON.parse(localStorage.getItem(PREFS_KEY)) ?? {}
+  } catch { /* ignore */ }
+  // A shared link (?lat=&lon=&g=&sat=) wins over saved settings for this visit.
+  return { ...saved, ...parseShareParams(window.location.search) }
 }
 
 export default function App() {
@@ -45,6 +48,8 @@ export default function App() {
   const [selectedSatId, setSelectedSatId] = useState(initial.satId ?? ISS_ID)
   const [selectedPassId, setSelectedPassId] = useState(null)
   const [aboutOpen, setAboutOpen] = useState(false)
+
+  useEffect(clearShareParams, [])
 
   useEffect(() => {
     try {
@@ -104,7 +109,7 @@ export default function App() {
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7" />
           <span>Sky<span className="text-cyan-400">Over</span></span>
         </h1>
-        <select value={group} onChange={(e) => changeGroup(e.target.value)} aria-label="Satellite group"
+        <select value={group} onChange={(e) => changeGroup(e.target.value)} aria-label={t('header.group')}
           className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm focus:border-cyan-500 focus:outline-none">
           {GROUPS.map((g) => <option key={g.id} value={g.id}>{t(`group.${g.id}`)}</option>)}
         </select>
@@ -123,6 +128,8 @@ export default function App() {
             {LANGUAGES.map((l) => <option key={l.id} value={l.id} lang={l.id} className="bg-slate-900">{l.name}</option>)}
           </select>
         </label>
+        <ShareButton location={location} group={group} satId={sat?.id} satName={sat?.name}
+          placeName={location.nameKey === 'loc.mine' ? `${location.lat.toFixed(2)}, ${location.lon.toFixed(2)}` : location.nameKey ? t(location.nameKey) : location.name} />
         <button onClick={() => setAboutOpen(true)} title={t('about.open')} aria-label={t('about.open')}
           className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800">
           <Info className="size-4" />
