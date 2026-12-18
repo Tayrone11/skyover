@@ -98,4 +98,13 @@ export default {
     'footer.weather': 'Weather: Open-Meteo',
     'footer.free': 'No ads, no tracking, no login.',
     'src.cache': 'cache', 'src.CelesTrak': 'CelesTrak', 'src.dev proxy': 'dev proxy', 'src.CORS proxy': 'CORS proxy',
+    'about.open': 'About SkyOver',
+    'about.close': 'Close',
+    'about.intro': 'SkyOver tells you when satellites like the ISS pass over you, whether the sky will be clear, and which real landmark to look toward.',
+    'about.orbits': 'Orbits: CelesTrak element sets, calculated live in your browser with SGP4 (satellite.js). A pass counts as visible when your sky is dark (Sun below −6°) and the satellite is still in sunlight.',
+    'about.weather': 'Clouds and visibility: Open-Meteo hourly forecast.',
+    'about.landmarks': 'Landmarks: a hand-checked list for Yerevan, and Wikidata everywhere else. Map: Esri and OpenStreetMap.',
+    'about.privacy': 'No ads, no accounts, no tracking. Your location and settings stay in your browser.',
+    'about.made': 'Made in Yerevan by @Tayrone11',
+    'about.source': 'Source code',
 }

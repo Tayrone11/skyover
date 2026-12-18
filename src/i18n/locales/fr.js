@@ -98,4 +98,13 @@ export default {
     'footer.weather': 'Météo : Open-Meteo',
     'footer.free': 'Sans publicité, sans pistage, sans compte.',
     'src.cache': 'cache', 'src.CelesTrak': 'CelesTrak', 'src.dev proxy': 'dev proxy', 'src.CORS proxy': 'proxy CORS',
+    'about.open': 'À propos de SkyOver',
+    'about.close': 'Fermer',
+    'about.intro': "SkyOver vous dit quand l'ISS et d'autres satellites passent au-dessus de vous, si le ciel sera dégagé, et vers quel repère réel regarder.",
+    'about.orbits': 'Orbites : éléments CelesTrak calculés en direct dans votre navigateur avec SGP4 (satellite.js). Un passage est visible quand votre ciel est sombre (Soleil sous −6°) et que le satellite est encore éclairé.',
+    'about.weather': 'Nuages et visibilité : prévisions horaires Open-Meteo.',
+    'about.landmarks': 'Repères : liste vérifiée pour Erevan, Wikidata ailleurs. Carte : Esri et OpenStreetMap.',
+    'about.privacy': 'Sans publicité, sans compte, sans pistage. Votre position et vos réglages restent dans votre navigateur.',
+    'about.made': 'Créé à Erevan par @Tayrone11',
+    'about.source': 'Code source',
 }

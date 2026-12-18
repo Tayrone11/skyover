@@ -98,4 +98,13 @@ export default {
     'footer.weather': 'Tiempo: Open-Meteo',
     'footer.free': 'Sin anuncios, sin rastreo, sin registro.',
     'src.cache': 'caché', 'src.CelesTrak': 'CelesTrak', 'src.dev proxy': 'dev proxy', 'src.CORS proxy': 'proxy CORS',
+    'about.open': 'Acerca de SkyOver',
+    'about.close': 'Cerrar',
+    'about.intro': 'SkyOver te dice cuándo pasan sobre ti la ISS y otros satélites, si el cielo estará despejado y hacia qué referencia real mirar.',
+    'about.orbits': 'Órbitas: elementos de CelesTrak calculados en tu navegador con SGP4 (satellite.js). Un pase es visible cuando tu cielo está oscuro (Sol bajo −6°) y el satélite sigue iluminado.',
+    'about.weather': 'Nubes y visibilidad: pronóstico horario de Open-Meteo.',
+    'about.landmarks': 'Referencias: lista revisada para Ereván y Wikidata en el resto del mundo. Mapa: Esri y OpenStreetMap.',
+    'about.privacy': 'Sin anuncios, sin cuentas, sin rastreo. Tu ubicación y ajustes se quedan en tu navegador.',
+    'about.made': 'Hecho en Ereván por @Tayrone11',
+    'about.source': 'Código fuente',
 }

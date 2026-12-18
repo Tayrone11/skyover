@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2, Download, Languages } from 'lucide-react'
+import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2, Download, Languages, Info } from 'lucide-react'
+import AboutDialog from './components/AboutDialog.jsx'
 import LocationBar from './components/LocationBar.jsx'
 import { DEFAULT_LOCATION } from './config/defaults.js'
 import MapView from './components/MapView.jsx'
@@ -42,6 +43,7 @@ export default function App() {
   const [follow, setFollow] = useState(false)
   const [selectedSatId, setSelectedSatId] = useState(initial.satId ?? ISS_ID)
   const [selectedPassId, setSelectedPassId] = useState(null)
+  const [aboutOpen, setAboutOpen] = useState(false)
 
   useEffect(() => {
     try {
@@ -120,6 +122,10 @@ export default function App() {
             {LANGUAGES.map((l) => <option key={l.id} value={l.id} lang={l.id} className="bg-slate-900">{l.name}</option>)}
           </select>
         </label>
+        <button onClick={() => setAboutOpen(true)} title={t('about.open')} aria-label={t('about.open')}
+          className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800">
+          <Info className="size-4" />
+        </button>
         {install.available && (
           <button onClick={install.prompt}
             className="inline-flex items-center gap-1 rounded-lg bg-cyan-600 px-2 py-1.5 text-sm font-medium text-white hover:bg-cyan-500">
@@ -188,7 +194,9 @@ export default function App() {
         {t('footer.data')}{tle.source ? ` (${t('footer.age', { src: t(`src.${tle.source}`), n: dataAge ?? 0 })})` : ''} · {t('footer.weather')}
         {conditions.status === 'error' && <span className="text-amber-400/80"> · {t(conditions.error)}</span>}
         {' '}· {t('footer.free')}
+        {' '}· <button onClick={() => setAboutOpen(true)} className="underline hover:text-slate-400">{t('about.open')}</button>
       </footer>
+      <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>
   )
 }

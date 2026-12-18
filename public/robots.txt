@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tayrone11.github.io/skyover/sitemap.xml

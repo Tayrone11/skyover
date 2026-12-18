@@ -98,4 +98,13 @@ export default {
     'footer.weather': '天気：Open-Meteo',
     'footer.free': '広告なし・追跡なし・ログイン不要。',
     'src.cache': 'キャッシュ', 'src.CelesTrak': 'CelesTrak', 'src.dev proxy': '開発プロキシ', 'src.CORS proxy': 'CORS プロキシ',
+    'about.open': 'SkyOver について',
+    'about.close': '閉じる',
+    'about.intro': 'SkyOver は、ISS などの衛星がいつ頭上を通るか、空が晴れているか、そしてどの実在の目印の方向を見ればよいかを教えます。',
+    'about.orbits': '軌道：CelesTrak の軌道要素を、ブラウザ上で SGP4（satellite.js）により計算しています。あなたの空が暗く（太陽高度 −6° 以下）、衛星にまだ日が当たっているときに「見える」と判定します。',
+    'about.weather': '雲と視程：Open-Meteo の1時間ごとの予報。',
+    'about.landmarks': '目印：エレバンは確認済みリスト、その他の地域は Wikidata。地図：Esri と OpenStreetMap。',
+    'about.privacy': '広告なし・アカウント不要・追跡なし。位置情報と設定はブラウザの中だけに保存されます。',
+    'about.made': 'エレバンで制作：@Tayrone11',
+    'about.source': 'ソースコード',
 }

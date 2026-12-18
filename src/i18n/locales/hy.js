@@ -98,4 +98,13 @@ export default {
     'footer.weather': 'Եղանակ՝ Open-Meteo',
     'footer.free': 'Առանց գովազդի, հետևման և գրանցման։',
     'src.cache': 'քեշ', 'src.CelesTrak': 'CelesTrak', 'src.dev proxy': 'dev proxy', 'src.CORS proxy': 'CORS proxy',
+    'about.open': 'SkyOver-ի մասին',
+    'about.close': 'Փակել',
+    'about.intro': 'SkyOver-ը ցույց է տալիս, թե երբ են ՄՏԿ-ն և այլ արբանյակներ անցնում ձեր վրայով, արդյոք երկինքը պարզ կլինի, և որ իրական ուղենիշի ուղղությամբ նայել։',
+    'about.orbits': 'Ուղեծրեր՝ CelesTrak-ի տվյալներ, որոնք հաշվարկվում են անմիջապես ձեր զննարկիչում SGP4 մեթոդով (satellite.js)։ Անցումը տեսանելի է, երբ ձեր երկինքը մութ է (Արևը −6°-ից ցածր), իսկ արբանյակը դեռ լուսավորված է։',
+    'about.weather': 'Ամպեր և տեսանելիություն՝ Open-Meteo-ի ժամային կանխատեսում։',
+    'about.landmarks': 'Ուղենիշներ՝ Երևանի ստուգված ցանկ, իսկ մնացած վայրերում՝ Wikidata։ Քարտեզ՝ Esri և OpenStreetMap։',
+    'about.privacy': 'Առանց գովազդի, հաշիվների և հետևման։ Ձեր վայրը և կարգավորումները մնում են ձեր զննարկիչում։',
+    'about.made': 'Ստեղծվել է Երևանում, @Tayrone11',
+    'about.source': 'Ելակետային կոդ',
 }

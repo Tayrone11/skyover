@@ -100,4 +100,13 @@ export default {
     'footer.weather': 'Погода: Open-Meteo',
     'footer.free': 'Без рекламы, слежки и регистрации.',
     'src.cache': 'кэш', 'src.CelesTrak': 'CelesTrak', 'src.dev proxy': 'dev proxy', 'src.CORS proxy': 'CORS-прокси',
+    'about.open': 'О SkyOver',
+    'about.close': 'Закрыть',
+    'about.intro': 'SkyOver показывает, когда над вами пролетают МКС и другие спутники, будет ли ясно и на какой реальный ориентир смотреть.',
+    'about.orbits': 'Орбиты: элементы CelesTrak, рассчитанные прямо в браузере по модели SGP4 (satellite.js). Пролёт считается видимым, когда у вас темно (Солнце ниже −6°), а спутник ещё освещён.',
+    'about.weather': 'Облака и видимость: почасовой прогноз Open-Meteo.',
+    'about.landmarks': 'Ориентиры: проверенный список для Еревана и Wikidata для остальных мест. Карта: Esri и OpenStreetMap.',
+    'about.privacy': 'Без рекламы, аккаунтов и слежки. Ваше местоположение и настройки остаются в браузере.',
+    'about.made': 'Сделано в Ереване, @Tayrone11',
+    'about.source': 'Исходный код',
 }

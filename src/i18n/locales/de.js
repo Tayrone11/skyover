@@ -98,4 +98,13 @@ export default {
     'footer.weather': 'Wetter: Open-Meteo',
     'footer.free': 'Keine Werbung, kein Tracking, kein Login.',
     'src.cache': 'Cache', 'src.CelesTrak': 'CelesTrak', 'src.dev proxy': 'Dev-Proxy', 'src.CORS proxy': 'CORS-Proxy',
+    'about.open': 'Über SkyOver',
+    'about.close': 'Schließen',
+    'about.intro': 'SkyOver zeigt dir, wann die ISS und andere Satelliten über dich fliegen, ob der Himmel klar ist und zu welchem echten Orientierungspunkt du schauen musst.',
+    'about.orbits': 'Bahnen: CelesTrak-Bahnelemente, live im Browser mit SGP4 (satellite.js) berechnet. Ein Überflug gilt als sichtbar, wenn es bei dir dunkel ist (Sonne unter −6°) und der Satellit noch im Sonnenlicht steht.',
+    'about.weather': 'Wolken und Sicht: stündliche Vorhersage von Open-Meteo.',
+    'about.landmarks': 'Orientierungspunkte: geprüfte Liste für Jerewan, sonst Wikidata. Karte: Esri und OpenStreetMap.',
+    'about.privacy': 'Keine Werbung, keine Konten, kein Tracking. Standort und Einstellungen bleiben in deinem Browser.',
+    'about.made': 'Gemacht in Jerewan von @Tayrone11',
+    'about.source': 'Quellcode',
 }
