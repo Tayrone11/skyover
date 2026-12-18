@@ -28,8 +28,9 @@ const base = server.resolvedUrls.local[0]
 const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox'] })
 const failures = []
 
-async function openPage(lang, query = '') {
-  const page = await browser.newPage()
+async function openPage(lang, query = '', { outage = false } = {}) {
+  // A fresh profile for the outage check, so nothing cached by earlier pages hides the failure.
+  const page = outage ? await (await browser.createBrowserContext()).newPage() : await browser.newPage()
   const problems = []
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warn') problems.push(`${m.type()}: ${m.text()}`) })
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
@@ -38,6 +39,7 @@ async function openPage(lang, query = '') {
     const u = r.url()
     const cors = { 'Access-Control-Allow-Origin': '*' }
     if (u.startsWith(base)) return r.continue()
+    if (outage) return r.respond({ status: 503, contentType: 'text/plain', headers: cors, body: 'Service Unavailable' })
     if (u.includes('gp.php')) return r.respond({ status: 200, contentType: 'text/plain', headers: cors, body: tle })
     if (u.includes('api.open-meteo.com')) return r.respond({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(meteo) })
     if (u.includes('arcgisonline')) return r.respond({ status: 200, contentType: 'image/png', headers: cors, body: png })
@@ -101,6 +103,19 @@ try {
       check('picking a best pass selects that satellite', after.includes(target), `${before} -> ${after}`)
     }
     check('best passes: no console errors', problems.length === 0, problems.slice(0, 3).join(' | '))
+    await page.close()
+  }
+
+  {
+    // Every outside service down: the app must explain, not crash.
+    const { page, problems } = await openPage('en', '', { outage: true })
+    await new Promise((r) => setTimeout(r, 6000)) // let retries finish
+    const text = await page.evaluate(() => document.body.innerText)
+    check('outage: explains that orbital data could not load', /Could not load orbital data/.test(text))
+    check('outage: offers a retry', /Try again/.test(text))
+    check('outage: still shows Tonight sun/moon times', /Sunset/.test(text))
+    const real = problems.filter((m) => !/Failed to load resource|503/.test(m))
+    check('outage: no page errors', real.length === 0, real.slice(0, 3).join(' | '))
     await page.close()
   }
 
