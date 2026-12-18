@@ -176,3 +176,29 @@ describe('Moon and planet positions', () => {
     })
   }
 })
+
+import { cameraDirection, compassAlpha, guidance } from '../lib/pointer.js'
+
+describe('phone pointer', () => {
+  const close = (a, b) => expect(Math.abs(a - b)).toBeLessThan(0.01)
+  it('upright phone facing north looks at the horizon, north', () => {
+    const d = cameraDirection(0, 90, 0)
+    close(d.el, 0); close(Math.min(d.az, 360 - d.az), 0)
+  })
+  it('tilting up raises the view; turning to the east follows alpha = 270', () => {
+    const d = cameraDirection(270, 120, 0)
+    close(d.el, 30); close(d.az, 90)
+  })
+  it('flat phone looks at the ground', () => close(cameraDirection(123, 0, 0).el, -90))
+  it('reads iOS and Android compass angles', () => {
+    expect(compassAlpha({ webkitCompassHeading: 90 })).toBe(270)
+    expect(compassAlpha({ absolute: true, alpha: 10 })).toBe(10)
+    expect(compassAlpha({ absolute: false, alpha: 10 })).toBeNull()
+  })
+  it('gives signed turn and raise, wrapping through north', () => {
+    const g = guidance({ az: 350, el: 10 }, { az: 20, el: 40 })
+    close(g.turn, 30); close(g.raise, 30)
+    expect(g.onTarget).toBe(false)
+    expect(guidance({ az: 100, el: 45 }, { az: 103, el: 47 }).onTarget).toBe(true)
+  })
+})

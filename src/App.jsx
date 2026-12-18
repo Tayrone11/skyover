@@ -41,7 +41,7 @@ function loadPrefs() {
 }
 
 export default function App() {
-  const { t, lang, setLang } = useI18n()
+  const { t, time, lang, setLang } = useI18n()
   const install = useInstallPrompt()
   const [initial] = useState(loadPrefs)
   const [location, setLocation] = useState(initial.location ?? DEFAULT_LOCATION)
@@ -114,6 +114,16 @@ export default function App() {
     [location, city, world.list],
   )
   const landmarkSource = city ? 'curated' : world.status
+
+  // What the phone pointer aims at: the satellite itself if it is up, else where the next pass appears.
+  const pointerTarget = useMemo(() => {
+    const name = sat?.name ?? ''
+    if (state && state.el > 0) return { az: state.az, el: state.el, label: t('point.now', { sat: name }) }
+    if (!domePass) return null
+    const first = domePass.visible ? domePass.path.find((p) => p.visible) : null
+    if (first) return { az: first.az, el: first.el, label: t('point.appears', { sat: name, time: time(domePass.visibleStart, timeZone) }) }
+    return { az: domePass.riseAz, el: 0, label: t('point.rises', { sat: name, time: time(domePass.riseTime, timeZone) }) }
+  }, [state, domePass, sat, t, time, timeZone])
 
   const selectSat = useCallback((id) => { setSelectedSatId(id); setSelectedPassId(null) }, [])
   const pickPass = (satId, passId) => {
@@ -226,7 +236,7 @@ export default function App() {
             </div>
             <SkyDome state={state} pass={domePass} landmarks={landmarks} landmarkMode={landmarkMode} timeZone={timeZone} satName={sat?.name} bodies={bodies} />
           </section>
-          <LandmarkHelper source={landmarkSource} landmarks={landmarks} landmarkMode={landmarkMode} state={state} satName={sat?.name} />
+          <LandmarkHelper source={landmarkSource} landmarks={landmarks} landmarkMode={landmarkMode} state={state} satName={sat?.name} pointerTarget={pointerTarget} />
         </div>
         <PassList passes={passes} now={now} conditions={conditions} timeZone={timeZone}
           selectedId={domePass?.id} onSelect={setSelectedPassId}
