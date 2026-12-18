@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { MapContainer, TileLayer, CircleMarker, Polyline, Tooltip, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, CircleMarker, Circle, Polygon, Polyline, Tooltip, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { gstime } from 'satellite.js'
 import { groundTrack, subPoint } from '../lib/orbit.js'
+import { nightPolygon, footprintRadiusM } from '../lib/terminator.js'
 
 const MAX_GROUP_DOTS = 2500
 
@@ -74,6 +75,12 @@ export default function MapView({ observer, sat, state, sats, now, follow, onSel
     [sat, trackTick],
   )
   const pos = state ? [state.lat, state.lon] : null
+  const nightTick = Math.floor(now.getTime() / 60000)
+  const night = useMemo(() => {
+    const ring = nightPolygon(new Date(nightTick * 60000))
+    // Copies left and right so the shading survives horizontal panning across the date line.
+    return [-360, 0, 360].map((off) => ring.map(([la, lo]) => [la, lo + off]))
+  }, [nightTick])
 
   return (
     <MapContainer
@@ -91,6 +98,11 @@ export default function MapView({ observer, sat, state, sats, now, follow, onSel
         attribution="Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
         maxZoom={16}
       />
+      <Polygon positions={night} interactive={false} pathOptions={{ stroke: false, fillColor: '#000814', fillOpacity: 0.45 }} />
+      {state && (
+        <Circle center={pos} radius={footprintRadiusM(state.altKm, 0)} interactive={false}
+          pathOptions={{ color: '#22d3ee', weight: 1, opacity: 0.5, fillColor: '#22d3ee', fillOpacity: 0.06, dashArray: '3 5' }} />
+      )}
       <GroupDots sats={sats} selectedId={sat?.id} now={now} onSelect={onSelect} />
       {track.past.map((seg, i) => (
         <Polyline key={`p${i}`} positions={seg} pathOptions={{ color: '#22d3ee', weight: 2, opacity: 0.35, dashArray: '4 6' }} />

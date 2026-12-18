@@ -86,3 +86,23 @@ describe('brightness', () => {
     expect(brightnessLevel(5)).toBe('veryFaint')
   })
 })
+
+import { subsolarPoint, nightPolygon, footprintRadiusM } from '../lib/terminator.js'
+describe('day/night and footprint', () => {
+  it('puts the Sun over the southern hemisphere in December, near local noon longitude', () => {
+    const s = subsolarPoint(new Date('2026-12-21T12:00:00Z'))
+    expect(s.lat).toBeLessThan(-23)
+    expect(s.lat).toBeGreaterThan(-23.6)
+    expect(Math.abs(s.lon)).toBeLessThan(5) // 12:00 UTC: Sun over Greenwich
+  })
+  it('makes a closed night polygon over the dark pole', () => {
+    const ring = nightPolygon(new Date('2026-12-21T12:00:00Z'))
+    expect(ring.at(-1)[0]).toBe(90) // north pole is dark in December
+  })
+  it('gives the ISS a ~2200 km visibility radius at the horizon', () => {
+    const km = footprintRadiusM(420, 0) / 1000
+    expect(km).toBeGreaterThan(2100)
+    expect(km).toBeLessThan(2400)
+    expect(footprintRadiusM(420, 15)).toBeLessThan(footprintRadiusM(420, 0))
+  })
+})
