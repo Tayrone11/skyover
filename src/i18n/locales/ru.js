@@ -166,7 +166,7 @@ export default {
     'footer.age': '{src}, {n} мин назад',
     'footer.weather': 'Погода: Open-Meteo',
     'footer.free': 'Без рекламы, слежки и регистрации.',
-    'src.cache': 'кэш', 'src.CelesTrak': 'CelesTrak', 'src.dev proxy': 'dev proxy', 'src.CORS proxy': 'CORS-прокси',
+    'src.cache': 'кэш', 'src.CelesTrak': 'CelesTrak', 'src.CelesTrak SupGP': 'CelesTrak SupGP', 'src.dev proxy': 'dev proxy', 'src.CORS proxy': 'CORS-прокси',
     'about.open': 'О SkyOver',
     'about.close': 'Закрыть',
     'about.intro': 'SkyOver показывает, когда над вами пролетают МКС и другие спутники, будет ли ясно и на какой реальный ориентир смотреть.',

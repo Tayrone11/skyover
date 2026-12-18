@@ -164,7 +164,7 @@ export default {
     'footer.age': '{src}、{n}分前',
     'footer.weather': '天気：Open-Meteo',
     'footer.free': '広告なし・追跡なし・ログイン不要。',
-    'src.cache': 'キャッシュ', 'src.CelesTrak': 'CelesTrak', 'src.dev proxy': '開発プロキシ', 'src.CORS proxy': 'CORS プロキシ',
+    'src.cache': 'キャッシュ', 'src.CelesTrak': 'CelesTrak', 'src.CelesTrak SupGP': 'CelesTrak SupGP', 'src.dev proxy': '開発プロキシ', 'src.CORS proxy': 'CORS プロキシ',
     'about.open': 'SkyOver について',
     'about.close': '閉じる',
     'about.intro': 'SkyOver は、ISS などの衛星がいつ頭上を通るか、空が晴れているか、そしてどの実在の目印の方向を見ればよいかを教えます。',

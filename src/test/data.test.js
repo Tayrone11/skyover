@@ -119,3 +119,17 @@ describe('loadGroup searches', () => {
     expect(globalThis.fetch).toHaveBeenCalledTimes(1) // no pointless retry through the proxy
   })
 })
+
+describe('Starlink sources', () => {
+  beforeEach(() => { globalThis.localStorage = memoryStorage() })
+  it('falls back to the supplemental feed when CelesTrak rate-limits the group', async () => {
+    const urls = []
+    globalThis.fetch = vi.fn(async (u) => {
+      urls.push(u)
+      return u.includes('sup-gp.php') ? new Response(ISS_TLE) : new Response('blocked', { status: 403 })
+    })
+    const r = await loadGroup('starlink')
+    expect(r.source).toBe('CelesTrak SupGP')
+    expect(urls.some((u) => u.includes('GROUP=starlink'))).toBe(true)
+  })
+})

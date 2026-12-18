@@ -164,7 +164,7 @@ export default {
     'footer.age': '{src}, il y a {n} min',
     'footer.weather': 'Météo : Open-Meteo',
     'footer.free': 'Sans publicité, sans pistage, sans compte.',
-    'src.cache': 'cache', 'src.CelesTrak': 'CelesTrak', 'src.dev proxy': 'dev proxy', 'src.CORS proxy': 'proxy CORS',
+    'src.cache': 'cache', 'src.CelesTrak': 'CelesTrak', 'src.CelesTrak SupGP': 'CelesTrak SupGP', 'src.dev proxy': 'dev proxy', 'src.CORS proxy': 'proxy CORS',
     'about.open': 'À propos de SkyOver',
     'about.close': 'Fermer',
     'about.intro': "SkyOver vous dit quand l'ISS et d'autres satellites passent au-dessus de vous, si le ciel sera dégagé, et vers quel repère réel regarder.",

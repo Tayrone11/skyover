@@ -55,6 +55,9 @@ function sources(group) {
   const list = []
   if (import.meta.env.DEV) list.push({ name: 'dev proxy', url: `/api/celestrak${celestrakPath(group)}` })
   list.push({ name: 'CelesTrak', url: direct })
+  // Starlink also has CelesTrak's supplemental feed (from SpaceX's own ephemerides), which is
+  // rate-limited separately: a good second source for the biggest download.
+  if (group === 'starlink') list.push({ name: 'CelesTrak SupGP', url: 'https://celestrak.org/NORAD/elements/supplemental/sup-gp.php?FILE=starlink&FORMAT=tle' })
   list.push({ name: 'CORS proxy', url: `https://api.allorigins.win/raw?url=${encodeURIComponent(direct)}` })
   return list
 }

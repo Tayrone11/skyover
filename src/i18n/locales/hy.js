@@ -164,7 +164,7 @@ export default {
     'footer.age': '{src}, {n} րոպե առաջ',
     'footer.weather': 'Եղանակ՝ Open-Meteo',
     'footer.free': 'Առանց գովազդի, հետևման և գրանցման։',
-    'src.cache': 'քեշ', 'src.CelesTrak': 'CelesTrak', 'src.dev proxy': 'dev proxy', 'src.CORS proxy': 'CORS proxy',
+    'src.cache': 'քեշ', 'src.CelesTrak': 'CelesTrak', 'src.CelesTrak SupGP': 'CelesTrak SupGP', 'src.dev proxy': 'dev proxy', 'src.CORS proxy': 'CORS proxy',
     'about.open': 'SkyOver-ի մասին',
     'about.close': 'Փակել',
     'about.intro': 'SkyOver-ը ցույց է տալիս, թե երբ են ՄՏԿ-ն և այլ արբանյակներ անցնում ձեր վրայով, արդյոք երկինքը պարզ կլինի, և որ իրական ուղենիշի ուղղությամբ նայել։',
