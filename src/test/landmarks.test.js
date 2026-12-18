@@ -81,3 +81,19 @@ describe('hand-picked Yerevan landmarks match Wikidata', () => {
     expect(lm.lat).toBeGreaterThan(40.525) // Wikidata's point is the massif centre, ~1.2 km south
   })
 })
+
+describe('curated list from the edge of town', () => {
+  it('never gives two references in almost the same direction', () => {
+    for (const spot of [{ lat: 40.14, lon: 44.43 }, { lat: 40.23, lon: 44.56 }, YEREVAN]) {
+      const lms = landmarkBearings(spot)
+      for (const a of lms) for (const b of lms) {
+        if (a === b) continue
+        expect(Math.abs(((a.bearing - b.bearing + 540) % 360) - 180)).toBeGreaterThanOrEqual(5)
+      }
+    }
+  })
+  it('hands over to worldwide landmarks outside the city (e.g. Ashtarak)', () => {
+    expect(cityFor({ lat: 40.3, lon: 44.36 })).toBeNull()
+    expect(cityFor(YEREVAN)?.id).toBe('yerevan')
+  })
+})

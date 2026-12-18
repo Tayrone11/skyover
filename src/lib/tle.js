@@ -117,9 +117,9 @@ function looksLikeTle(text) {
   return /^1 \d{5}/m.test(text) && /^2 \d{5}/m.test(text)
 }
 
-async function fetchText(url, signal) {
+async function fetchText(url, signal, timeoutMs = 15000) {
   // One retry per source: the next source (a proxy) is the real fallback.
-  const res = await fetchRetry(url, { signal, timeoutMs: 15000, retries: 1 })
+  const res = await fetchRetry(url, { signal, timeoutMs, retries: 1 })
   // CelesTrak answers an unknown search with HTTP 404 and this exact message.
   if (res.status === 404) {
     const body = await res.text().catch(() => '')
@@ -160,7 +160,9 @@ export async function loadGroup(group, { signal, force = false } = {}) {
   const errors = []
   for (const src of sources(group)) {
     try {
-      const text = await fetchText(src.url, signal)
+      // Starlink is ~1.8 MB: give it (and the slower proxy) more time.
+      const big = group === 'starlink'
+      const text = await fetchText(src.url, signal, (big ? 40000 : 15000) * (src.name === 'CORS proxy' ? 1.5 : 1))
       const entry = writeCache(group, text)
       return { sats: parseTle(text), fetchedAt: entry.fetchedAt, source: src.name, stale: false }
     } catch (e) {

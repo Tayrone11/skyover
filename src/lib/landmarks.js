@@ -1,6 +1,8 @@
 import config from '../config/landmarks.json'
 import { bearingDistance, compass } from './format.js'
 
+const angleDiff = (a, b) => ((a - b + 540) % 360) - 180 // signed, -180..180
+
 /** City whose landmark set applies to this observer, or null. */
 export function cityFor(observer) {
   let best = null
@@ -12,15 +14,21 @@ export function cityFor(observer) {
 }
 
 /** Landmarks of the city with live bearing/distance from the observer. */
-export function landmarkBearings(observer, city = cityFor(observer)) {
+export function landmarkBearings(observer, city = cityFor(observer), minSeparationDeg = 5) {
   if (!city) return []
   const min = city.minDistanceKm ?? 0.3
-  return city.landmarks
-    .map((lm) => ({ ...lm, ...bearingDistance(observer, lm) }))
-    .filter((lm) => lm.distanceKm >= min)
+  // Landmarks are listed in order of priority; skip ones that would sit in almost the same
+  // direction as one already chosen (from the edge of town, five sights can line up).
+  const chosen = []
+  for (const lm of city.landmarks) {
+    const g = { ...lm, ...bearingDistance(observer, lm) }
+    if (g.distanceKm < min) continue
+    if (chosen.some((c) => Math.abs(angleDiff(c.bearing, g.bearing)) < minSeparationDeg)) continue
+    chosen.push(g)
+  }
+  return chosen
 }
 
-const angleDiff = (a, b) => ((a - b + 540) % 360) - 180 // signed, -180..180
 
 /**
  * Translate an azimuth into a landmark phrase, e.g.
