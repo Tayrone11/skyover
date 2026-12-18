@@ -14,7 +14,7 @@ export default function BrightnessBadge({ magnitude, estimated }) {
   const { t } = useI18n()
   if (magnitude == null) return null
   const level = brightnessLevel(magnitude)
-  const m = magnitude.toFixed(1)
+  const m = magnitude.toFixed(1).replace('-', '\u2212')
   return (
     <span title={t('mag.title', { m })} className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${CLS[level]}`}>
       <Star className="size-3.5" />

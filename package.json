@@ -27,5 +27,8 @@
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
-  }
+  },
+  "description": "Free, ad-free satellite pass tracker with cloud forecast and landmark-based directions",
+  "license": "MIT",
+  "homepage": "https://tayrone11.github.io/skyover/"
 }

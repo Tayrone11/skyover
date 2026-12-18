@@ -1,61 +1,99 @@
 # SkyOver
 
-Ad-free, login-free, real-time satellite and night-sky tracker. React + Vite + Tailwind CSS v4 + Leaflet + satellite.js.
+**See the ISS tonight, and exactly which landmark to look toward.**
 
-```bash
-npm install
-npm run dev      # http://localhost:5173 (CelesTrak requests go through the Vite dev proxy)
-npm run build    # static site in dist/
-npm run preview
-```
+[![Test and deploy](https://github.com/Tayrone11/skyover/actions/workflows/deploy.yml/badge.svg)](https://github.com/Tayrone11/skyover/actions/workflows/deploy.yml)
+**Live app: [tayrone11.github.io/skyover](https://tayrone11.github.io/skyover/)** · free · no ads · no login · works on phones
+
+![SkyOver](public/og-image.png)
+
+## Why
+
+Most satellite-tracking apps are full of ads, locked behind paywalls, or only say things like "rises at 145° SE",
+which most people can't turn into a direction in the real world. SkyOver answers three questions at a glance:
+
+1. **When** can I see it? The next pass that is actually visible to the naked eye.
+2. **Is it worth going outside?** Cloud forecast and predicted brightness for that exact moment.
+3. **Where do I look?** "Appears north, just right of the Cascade, about 2 fists above the horizon."
+
+| Tonight card (phone) | Sky dome, passes and landmarks |
+|---|---|
+| <img src="docs/mobile-tonight-en.png" width="320" alt="Tonight card showing the next visible ISS pass"> | <img src="docs/desktop-dome-passes-en.png" width="520" alt="Sky dome, pass list and landmark bearings"> |
+
+## Features
+
+- **Live tracking** of space stations, the brightest satellites, weather satellites and Starlink (CelesTrak data),
+  with position, altitude, speed, and a 45-minute-back / 90-minute-ahead ground track on a dark map.
+- **Visible-pass prediction** for the next 48 hours: only passes above 15° where *you* are in darkness
+  (Sun below −6°) while the satellite is still in sunlight. Every number describes the part you can actually see.
+- **Landmark directions** instead of bare compass degrees. Yerevan uses a hand-checked list (TV Tower, Cascade,
+  Mother Armenia, Mount Ararat…). Everywhere else, well-known landmarks come from Wikidata automatically
+  (tested in Paris, Tokyo and Toronto: Eiffel Tower, Mount Fuji, CN Tower…).
+- **Sky Score** (Clear / Partly Cloudy / Obscured) from Open-Meteo's hourly low/mid/high cloud and visibility forecast.
+- **Brightness** estimate (magnitude) for each visible pass.
+- **Sky dome**: a radar-style view of the sky with the pass arc, its visible part, and landmark ticks on the horizon.
+- **Calendar reminders** (.ics file or Google Calendar) with a 10-minute alert.
+- **7 languages**: English, Armenian, Russian, French, Spanish, German and Japanese.
+- **Installable** on phones as an app, with an offline app shell.
+- **Private by design**: no accounts, no ads, no analytics. Location and settings stay in your browser.
 
 ## How it works
 
-- **Orbital data** (`src/lib/tle.js`): CelesTrak GP data in TLE format for `stations`, `visual`, `weather`, `starlink`.
-  Tried in order: Vite dev proxy (`/api/celestrak`, dev/preview only) → CelesTrak directly (it sends CORS headers) →
-  public CORS proxy. Cached in `localStorage` for 6 hours; if every source fails, the last cached copy is shown with a warning.
-- **Propagation and passes** (`src/lib/orbit.js`): SGP4 via satellite.js for live lat/lon, altitude, speed, azimuth and elevation;
-  ground track 45 min back and 90 min ahead; 48-hour pass prediction (30 s scan, horizon crossings bisected to ~1 s).
-  Passes with peak elevation above 15° are kept. A pass is **visible** when, above 15°, the Sun is below -6° for the observer
-  (civil twilight or darker) and the satellite is sunlit (satellite.js `shadowFraction`).
-- **Viewing conditions** (`src/lib/weather.js`): Open-Meteo hourly cloud cover (total/low/mid/high) and visibility.
-  Sky Score weights low and mid clouds more than thin high cloud: Clear / Partly Cloudy / Obscured.
-- **Landmark Mode** (`src/config/landmarks.json`, `src/lib/landmarks.js`): bearings from your exact spot to each landmark
-  are computed live, and pass directions become phrases like "SSW, just right of Mount Ararat".
-
-## More features
-
-- **Brightness:** each visible pass gets an estimated peak magnitude (`src/lib/brightness.js`), computed from the
-  satellite's standard magnitude, its distance, and the Sun–satellite–observer phase angle. Known values: ISS, Tiangong, Hubble;
-  Starlink and the "Brightest" group get a marked estimate; others show none rather than guess.
-- **Calendar reminders:** every pass can be added to a calendar as an `.ics` file (10-minute reminder) or through Google Calendar.
-- **7 languages:** English, Armenian, Russian, French, Spanish, German, Japanese (`src/i18n/locales/`). The app picks the browser's language when it can. Non-English text is a first draft that needs native review.
-- **Landmarks worldwide:** outside hand-checked cities, Landmark Mode loads well-known peaks (within 120 km) and towers, monuments, churches, castles, stadiums and bridges (within 15 km) from Wikidata, ranked by how many Wikipedia editions cover them, spread around the horizon, named in your language, and cached for 30 days.
-- **Installable:** web app manifest, icons and a small service worker (`public/sw.js`) that keeps the app shell available offline.
-  Live data is never cached by the service worker.
-
-## Tests
-
-`npm test` runs Vitest: pass prediction (horizon crossings, peak, darkness/sunlight rules), landmark directions,
-data loading and caching fallbacks, Sky Score, brightness, calendar export and translations.
-
-## Adding landmarks for another city
-
-Append an entry to `cities` in `src/config/landmarks.json`:
-
-```json
-{
-  "id": "gyumri",
-  "name": "Gyumri",
-  "center": { "lat": 40.7894, "lon": 43.8475 },
-  "radiusKm": 25,
-  "minDistanceKm": 0.4,
-  "landmarks": [{ "name": "Mount Aragats", "lat": 40.5328, "lon": 44.2047 }]
-}
+```
+CelesTrak TLEs ──► satellite.js (SGP4) ──► position, look angles, ground track
+                                       └─► pass search: 30 s scan + 1 s bisection of horizon crossings
+                                           └─► per-point checks: Sun altitude (observer dark?) + Earth shadow (satellite lit?)
+Open-Meteo hourly clouds ──► Sky Score at each pass's best moment
+Hand-checked JSON / Wikidata SPARQL ──► landmark bearings ──► "just left of Mount Ararat"
 ```
 
-Landmark Mode activates when the observer is inside `radiusKm` of `center`. Yerevan coordinates come from Wikipedia.
+Everything is computed in the browser; there is no backend. Data is cached locally (orbits 6 h, landmarks 30 days)
+so the app is fast and polite to the free services it uses. If a source fails, the app falls back to its last saved copy
+and says so instead of breaking.
 
-## Components
+## Testing
 
-`MapView`, `SkyDome`, `PassList`, `ConditionsBadge`, `LandmarkHelper`, `LocationBar`, `SatelliteInfo` in `src/components/`.
+`npm test` runs 37+ automated tests (Vitest): horizon crossings are within seconds of a brute-force scan, peaks match a
+1-second scan, "visible" is never claimed in daylight or Earth's shadow, landmark bearings (e.g. Mount Ararat is SSW of
+Yerevan, ~57 km), cache and fallback behaviour, cloud scoring, brightness, calendar export, and that every language has
+every string. GitHub Actions runs them on every push before deploying.
+
+## Run it locally
+
+```bash
+npm install
+npm run dev     # http://localhost:5173
+npm test
+npm run build   # static site in dist/
+```
+
+## Project structure
+
+```
+src/
+  components/   MapView, SkyDome, PassList, TonightCard, ConditionsBadge, LandmarkHelper, …
+  lib/          tle (fetch + cache), orbit (SGP4, passes), brightness, weather, landmarks, worldLandmarks, calendar
+  i18n/         translations (locales/*.js) and formatting helpers
+  config/       landmarks.json (hand-checked city landmarks)
+  test/         Vitest suites
+```
+
+### Add landmarks for your city
+
+Append a city to `src/config/landmarks.json` (name, center, radius, and landmarks with lat/lon; optional `name_<lang>`
+translations). Hand-checked lists take priority over Wikidata inside their radius.
+
+### Help translate
+
+Non-English translations are first drafts. Corrections from native speakers are very welcome:
+edit `src/i18n/locales/<lang>.js` and open a pull request.
+
+## Credits
+
+Orbital data [CelesTrak](https://celestrak.org) · propagation [satellite.js](https://github.com/shashwatak/satellite-js) ·
+weather [Open-Meteo](https://open-meteo.com) · landmarks [Wikidata](https://www.wikidata.org) ·
+map tiles Esri, © OpenStreetMap contributors · icons [Lucide](https://lucide.dev).
+
+## License
+
+[MIT](LICENSE) © 2026 Tayrone11

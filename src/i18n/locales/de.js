@@ -56,6 +56,7 @@ export default {
     'pass.title': 'Überflüge · 48 h',
     'pass.peak': '(Höhe > 15°)',
     'pass.visOnly': 'Nur sichtbare', 'pass.all': 'Alle Überflüge',
+    'pass.showAll': 'Alle Überflüge zeigen',
     'pass.computing': 'Überflüge werden berechnet…',
     'pass.noneAtAll': 'Keine Überflüge über 15° in den nächsten 48 Stunden.',
     'pass.noneVisible': 'Keine mit bloßem Auge sichtbaren Überflüge (dunkler Himmel und beleuchteter Satellit nötig). {n} Überflüge bei Tag oder im Schatten ausgeblendet.',

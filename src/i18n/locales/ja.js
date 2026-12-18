@@ -56,6 +56,7 @@ export default {
     'pass.title': '通過予報・48時間',
     'pass.peak': '（最大高度 15° 以上）',
     'pass.visOnly': '見える通過のみ', 'pass.all': 'すべての通過',
+    'pass.showAll': 'すべての通過を表示',
     'pass.computing': '通過を計算中…',
     'pass.noneAtAll': '今後48時間、高度15°を超える通過はありません。',
     'pass.noneVisible': '肉眼で見える通過はありません（暗い空と太陽に照らされた衛星が必要です）。昼間・影の中の通過 {n} 件を非表示にしています。',

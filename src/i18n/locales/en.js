@@ -56,6 +56,7 @@ export default {
     'pass.title': 'Passes · next 48 h',
     'pass.peak': '(peak > 15°)',
     'pass.visOnly': 'Visible only', 'pass.all': 'All passes',
+    'pass.showAll': 'Show all passes',
     'pass.computing': 'Computing passes…',
     'pass.noneAtAll': 'No passes above 15° in the next 48 hours.',
     'pass.noneVisible': 'No naked-eye visible passes (needs dark sky and a sunlit satellite). {n} daytime or shadowed passes hidden.',

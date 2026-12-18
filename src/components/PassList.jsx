@@ -22,9 +22,14 @@ export default function PassList({ passes, now, conditions, timeZone, selectedId
 
       {computing && <p className="px-3 py-4 text-sm text-slate-400">{t('pass.computing')}</p>}
       {!computing && shown.length === 0 && (
-        <p className="px-3 py-4 text-sm text-slate-400">
-          {passes.length === 0 ? t('pass.noneAtAll') : t('pass.noneVisible', { n: hidden })}
-        </p>
+        <div className="px-3 py-4 text-sm text-slate-400">
+          <p>{passes.length === 0 ? t('pass.noneAtAll') : t('pass.noneVisible', { n: hidden })}</p>
+          {passes.length > 0 && visibleOnly && (
+            <button onClick={onToggleVisible} className="mt-2 rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-cyan-500/50 hover:text-cyan-200">
+              {t('pass.showAll')}
+            </button>
+          )}
+        </div>
       )}
 
       <ul className="divide-y divide-slate-800">

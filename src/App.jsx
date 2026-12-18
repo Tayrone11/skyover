@@ -172,7 +172,7 @@ export default function App() {
         </button>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[22rem_1fr]">
+      <div className="grid items-start gap-3 lg:grid-cols-[22rem_1fr]">
         <div className="flex flex-col gap-3">
           <section className="rounded-xl border border-slate-800 bg-space-900/80 p-3">
             <div className="mb-1 flex items-center justify-between">

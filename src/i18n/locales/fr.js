@@ -56,6 +56,7 @@ export default {
     'pass.title': 'Passages · 48 h',
     'pass.peak': '(hauteur > 15°)',
     'pass.visOnly': 'Visibles seulement', 'pass.all': 'Tous les passages',
+    'pass.showAll': 'Afficher tous les passages',
     'pass.computing': 'Calcul des passages…',
     'pass.noneAtAll': 'Aucun passage au-dessus de 15° dans les 48 prochaines heures.',
     'pass.noneVisible': 'Aucun passage visible à l\'œil nu (il faut un ciel sombre et un satellite éclairé). {n} passages de jour ou dans l\'ombre masqués.',
