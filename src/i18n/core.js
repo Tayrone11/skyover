@@ -20,6 +20,20 @@ export function initialLang() {
   return 'en'
 }
 
+// Building an Intl.DateTimeFormat is slow (much slower than using one); the UI formats
+// dozens of times a second, so keep each configuration around.
+const FORMATTERS = new Map()
+function formatter(locale, options) {
+  const key = `${locale}|${JSON.stringify(options)}`
+  let f = FORMATTERS.get(key)
+  if (!f) {
+    f = new Intl.DateTimeFormat(locale, options)
+    if (FORMATTERS.size > 200) FORMATTERS.clear()
+    FORMATTERS.set(key, f)
+  }
+  return f
+}
+
 export function makeI18n(lang) {
   const dict = STRINGS[lang] ?? STRINGS.en
   const locale = LANGUAGES.find((l) => l.id === lang)?.locale
@@ -59,9 +73,9 @@ export function makeI18n(lang) {
   const time = (date, timeZone, opts = {}) => {
     const o = { hour: '2-digit', minute: '2-digit', ...(lang === 'hy' ? { hourCycle: 'h23' } : {}), ...opts }
     try {
-      return new Intl.DateTimeFormat(locale, { ...o, timeZone }).format(date)
+      return formatter(locale, { ...o, timeZone }).format(date)
     } catch {
-      return new Intl.DateTimeFormat(locale, o).format(date)
+      return formatter(locale, o).format(date)
     }
   }
   const day = (date, timeZone) => {
@@ -69,9 +83,9 @@ export function makeI18n(lang) {
     // Many browsers ship without Armenian date names, so build them ourselves.
     const parts = (() => {
       try {
-        return new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', day: 'numeric', month: 'numeric' }).formatToParts(date)
+        return formatter('en-US', { timeZone, weekday: 'short', day: 'numeric', month: 'numeric' }).formatToParts(date)
       } catch {
-        return new Intl.DateTimeFormat('en-US', { weekday: 'short', day: 'numeric', month: 'numeric' }).formatToParts(date)
+        return formatter('en-US', { weekday: 'short', day: 'numeric', month: 'numeric' }).formatToParts(date)
       }
     })()
     const get = (type) => parts.find((x) => x.type === type)?.value
