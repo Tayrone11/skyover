@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { Crosshair, MapPin, Search, X, Loader2 } from 'lucide-react'
 import { searchPlaces } from '../lib/geocode.js'
 import { DEFAULT_LOCATION } from '../config/defaults.js'
+import { parseCoord, parseCoordPair } from '../lib/format.js'
 import { useI18n } from '../i18n/core.js'
 
 
@@ -63,9 +64,11 @@ export default function LocationBar({ location, onChange }) {
 
   const applyManual = (e) => {
     e.preventDefault()
-    const lat = parseFloat(manual.lat)
-    const lon = parseFloat(manual.lon)
-    const elevation = manual.elevation === '' ? 0 : parseFloat(manual.elevation)
+    // Accept a pasted "lat, lon" pair in the first box, and decimal commas everywhere.
+    const pair = parseCoordPair(manual.lat)
+    const lat = pair ? pair[0] : parseCoord(manual.lat)
+    const lon = pair ? pair[1] : parseCoord(manual.lon)
+    const elevation = manual.elevation === '' ? 0 : parseCoord(manual.elevation)
     if (!(lat >= -90 && lat <= 90) || !(lon >= -180 && lon <= 180) || Number.isNaN(elevation)) {
       setMsg('loc.badCoords')
       return

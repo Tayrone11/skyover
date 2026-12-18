@@ -44,3 +44,21 @@ export function bearingDistance(a, b) {
   const bearing = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360
   return { distanceKm, bearing }
 }
+
+/** Parse a typed coordinate, accepting a decimal comma ("40,1872") as used in much of Europe. */
+export function parseCoord(text) {
+  const t = String(text ?? '').trim().replace(/\s+/g, '').replace(/°/g, '')
+  if (!/^[-+]?\d+([.,]\d+)?$/.test(t)) return NaN
+  return Number(t.replace(',', '.'))
+}
+
+/** "40.1872, 44.5152" or "40,1872 44,5152" pasted into one box: returns [lat, lon] or null. */
+export function parseCoordPair(text) {
+  const t = String(text ?? '').trim()
+  // A comma counts as a separator only with a space after it: "40,1872" alone is a decimal comma.
+  const m = /^([-+]?\d+(?:[.,]\d+)?)°?(?:\s*;\s*|,\s+|\s+)([-+]?\d+(?:[.,]\d+)?)°?$/.exec(t)
+    ?? /^([-+]?\d+\.\d+)°?,([-+]?\d+\.\d+)°?$/.exec(t) // "40.18,44.51": dots mean the comma separates
+  if (!m) return null
+  const pair = [parseCoord(m[1]), parseCoord(m[2])]
+  return pair.every(Number.isFinite) ? pair : null
+}

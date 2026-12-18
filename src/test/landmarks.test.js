@@ -97,3 +97,24 @@ describe('curated list from the edge of town', () => {
     expect(cityFor(YEREVAN)?.id).toBe('yerevan')
   })
 })
+
+import { parseCoord, parseCoordPair } from '../lib/format.js'
+
+describe('typed coordinates', () => {
+  it('accepts decimal points and decimal commas', () => {
+    expect(parseCoord('40.1872')).toBeCloseTo(40.1872)
+    expect(parseCoord('40,1872')).toBeCloseTo(40.1872)
+    expect(parseCoord(' -3,5 ')).toBeCloseTo(-3.5)
+    expect(parseCoord('44.5°')).toBeCloseTo(44.5)
+    expect(parseCoord('40.1.2')).toBeNaN()
+    expect(parseCoord('abc')).toBeNaN()
+  })
+  it('splits a pasted pair', () => {
+    expect(parseCoordPair('40.1872, 44.5152')).toEqual([40.1872, 44.5152])
+    expect(parseCoordPair('40,1872 44,5152')).toEqual([40.1872, 44.5152])
+    expect(parseCoordPair('48.86;2.35')).toEqual([48.86, 2.35])
+    expect(parseCoordPair('40.18')).toBeNull()
+    expect(parseCoordPair('40,1872')).toBeNull() // a decimal comma, not a pair
+    expect(parseCoordPair('40.1872,44.5152')).toEqual([40.1872, 44.5152])
+  })
+})
