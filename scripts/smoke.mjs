@@ -17,7 +17,7 @@ const meteo = {
   hourly: { time: hours, cloud_cover: hours.map(() => 10), cloud_cover_low: hours.map(() => 0), cloud_cover_mid: hours.map(() => 5), cloud_cover_high: hours.map(() => 10), visibility: hours.map(() => 30000) },
 }
 const LANGS = ['en', 'hy', 'ru', 'fr', 'es', 'de', 'ja']
-const RAW_KEY = /\b(tonight|pass|dome|look|loc|sat|header|tle|wx|share|find|about|moon|group|map|footer|dir|cal|mag|src)\.[a-zA-Z_]{2,}\b/
+const RAW_KEY = /\b(tonight|pass|dome|look|loc|sat|header|tle|wx|share|find|about|moon|group|map|footer|dir|cal|mag|src|globe|view|up)\.[a-zA-Z_]{2,}\b/
 
 const chrome = process.env.CHROME_PATH
   ?? ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p))
@@ -25,20 +25,21 @@ if (!chrome) throw new Error('No Chrome found; set CHROME_PATH')
 
 const server = await preview({ preview: { port: 4317, strictPort: false }, logLevel: 'warn' })
 const base = server.resolvedUrls.local[0]
-const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox'] })
+const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--enable-unsafe-swiftshader'] })
 const failures = []
 
 async function openPage(lang, query = '', { outage = false } = {}) {
   // A fresh profile for the outage check, so nothing cached by earlier pages hides the failure.
   const page = outage ? await (await browser.createBrowserContext()).newPage() : await browser.newPage()
   const problems = []
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warn') problems.push(`${m.type()}: ${m.text()}`) })
+  // GL driver performance notes come from headless Chrome's software renderer, not from the app.
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warn') && !m.text().includes('GL Driver Message')) problems.push(`${m.type()}: ${m.text()}`) })
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
   await page.setRequestInterception(true)
   page.on('request', (r) => {
     const u = r.url()
     const cors = { 'Access-Control-Allow-Origin': '*' }
-    if (u.startsWith(base)) return r.continue()
+    if (u.startsWith(base) || u.startsWith('data:')) return r.continue()
     if (outage) return r.respond({ status: 503, contentType: 'text/plain', headers: cors, body: 'Service Unavailable' })
     if (u.includes('gp.php')) return r.respond({ status: 200, contentType: 'text/plain', headers: cors, body: tle })
     if (u.includes('api.open-meteo.com')) return r.respond({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(meteo) })
@@ -105,6 +106,25 @@ try {
       check('picking a best pass selects that satellite', after.includes(target), `${before} -> ${after}`)
     }
     check('best passes: no console errors', problems.length === 0, problems.slice(0, 3).join(' | '))
+    await page.close()
+  }
+
+  {
+    const { page, problems } = await openPage('en')
+    const click = (label) => page.evaluate((l) => [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === l).click(), label)
+    await click('3D')
+    await page.waitForSelector('canvas[role="img"]', { timeout: 15000 }).catch(() => {})
+    await new Promise((r) => setTimeout(r, 1500))
+    const globe = await page.evaluate(() => {
+      const c = document.querySelector('canvas[role="img"]')
+      return { canvas: !!c && c.width > 0, legend: /Orbit/.test(document.body.innerText), label: c?.getAttribute('aria-label') ?? '' }
+    })
+    check('3D globe opens and draws', globe.canvas, globe.label)
+    check('3D globe shows its legend', globe.legend)
+    await click('Map')
+    await new Promise((r) => setTimeout(r, 1000))
+    check('switching back to the map works', await page.$('.leaflet-container') !== null)
+    check('3D globe: no console errors', problems.length === 0, problems.slice(0, 3).join(' | '))
     await page.close()
   }
 

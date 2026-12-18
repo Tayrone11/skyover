@@ -36,6 +36,8 @@ which most people can't turn into a direction in the real world. SkyOver answers
 - **Best passes in the next 24 hours** across every satellite in the group, computed in a Web Worker and ranked by brightness.
 - **Tonight strip**: sunset, the dark-sky window, sunrise and the Moon's phase for your location.
 - **Day/night map** with the satellite's visibility circle (where on Earth it is above the horizon right now).
+- **3D globe** (three.js, loaded only when opened): spin and zoom the Earth with real day and night, every satellite in the group (bright when sunlit, grey in Earth's shadow), the selected satellite's orbit, the arc of the chosen pass and your line of sight to it. Tap a dot to pick a satellite; full screen on phones.
+- **Up right now**: the satellites you could see this minute, brightest first.
 - **Share links** that open the same place and satellite (rounded to ~1 km, and a GPS fix is never named).
 - **Point your phone**: on phones, the compass and tilt sensors guide you ("turn right 40°, raise 20°") until the back camera faces the satellite or where it will appear.
 - **Heads-up banner and reminders**: a banner when the satellite is about to appear, and an optional notification 5 minutes before.

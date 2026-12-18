@@ -42,6 +42,8 @@ export default defineConfig({
   // satellite.js 7 ships an optional WASM/pthreads build; its worker needs ES module output.
   worker: { format: 'es' },
   build: {
+    // The 3D globe (three.js) is a separate chunk that loads only when someone opens it.
+    chunkSizeWarningLimit: 700,
     rolldownOptions: {
       output: {
         // Libraries change rarely: separate chunks stay cached in the browser across app updates.

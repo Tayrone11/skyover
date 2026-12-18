@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2, Download, Languages, Info, WifiOff } from 'lucide-react'
+import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2, Download, Languages, Info, WifiOff, Globe, Map as MapIcon, Maximize2, Minimize2 } from 'lucide-react'
 import AboutDialog from './components/AboutDialog.jsx'
 import TonightStrip from './components/TonightStrip.jsx'
 import ShareButton from './components/ShareButton.jsx'
@@ -32,6 +32,8 @@ import { LANGUAGES } from './i18n/strings.js'
 
 // Leaflet is the biggest dependency; load it after the first paint so the Tonight card shows sooner.
 const MapView = lazy(() => import('./components/MapView.jsx'))
+const Globe3D = lazy(() => import('./components/Globe3D.jsx'))
+const VIEW_KEY = 'skyover:view'
 
 const PREFS_KEY = 'skyover:prefs'
 const GUIDE_KEY = 'skyover:guideSeen'
@@ -56,6 +58,16 @@ export default function App() {
   const [landmarkMode, setLandmarkMode] = useState(initial.landmarkMode ?? true)
   const [visibleOnly, setVisibleOnly] = useState(initial.visibleOnly ?? true)
   const [follow, setFollow] = useState(false)
+  const [view, setView] = useState(() => { try { return localStorage.getItem(VIEW_KEY) === 'globe' ? 'globe' : 'map' } catch { return 'map' } })
+  const chooseView = (v) => { setView(v); setExpanded(false); try { localStorage.setItem(VIEW_KEY, v) } catch { /* private mode */ } }
+  const [expanded, setExpanded] = useState(false)
+  useEffect(() => {
+    if (!expanded) return
+    const onKey = (e) => { if (e.key === 'Escape') setExpanded(false) }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
+  }, [expanded])
   const [selectedSatId, setSelectedSatId] = useState(initial.satId ?? ISS_ID)
   const [selectedPassId, setSelectedPassId] = useState(null)
   const [aboutOpen, setAboutOpen] = useState(false)
@@ -274,14 +286,30 @@ export default function App() {
         </>
       )}
 
-      <div className="relative h-[45vh] min-h-72 overflow-hidden rounded-xl border border-slate-800">
+      <div className={expanded ? 'fixed inset-0 z-[2000] overflow-hidden bg-space-950' : 'relative h-[45vh] min-h-72 overflow-hidden rounded-xl border border-slate-800'}>
         <Suspense fallback={<div className="flex h-full items-center justify-center text-slate-500"><Loader2 className="size-5 animate-spin" /></div>}>
-          <MapView observer={location} sat={sat} state={state} sats={tle.sats} now={now} follow={follow} onSelect={selectSat} />
+          {view === 'globe'
+            ? <Globe3D sats={tle.sats} sat={sat} pass={domePass} observer={location} follow={follow} onSelect={selectSat} />
+            : <MapView observer={location} sat={sat} state={state} sats={tle.sats} now={now} follow={follow} onSelect={selectSat} />}
         </Suspense>
+        <div role="group" aria-label={`${t('view.map')} / ${t('view.globe')}`} className="absolute left-1/2 top-2 z-[1000] flex -translate-x-1/2 overflow-hidden rounded-lg border border-slate-700 bg-slate-900/80 text-xs backdrop-blur">
+          {[['map', MapIcon, t('view.map')], ['globe', Globe, t('view.globe')]].map(([v, Icon, label]) => (
+            <button key={v} onClick={() => chooseView(v)} aria-pressed={view === v}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 font-medium ${view === v ? 'bg-cyan-500/25 text-cyan-100' : 'text-slate-300 hover:bg-slate-800'}`}>
+              <Icon className="size-3.5" /> {label}
+            </button>
+          ))}
+        </div>
         <button onClick={() => setFollow((f) => !f)} title={t('map.follow')}
           className={`absolute right-2 top-2 z-[1000] inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs backdrop-blur ${follow ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-200' : 'border-slate-700 bg-slate-900/80 text-slate-300'}`}>
           <LocateFixed className="size-3.5" /> {t('map.follow')}
         </button>
+        {view === 'globe' && (
+          <button onClick={() => setExpanded((x) => !x)} title={expanded ? t('globe.shrink') : t('globe.expand')} aria-label={expanded ? t('globe.shrink') : t('globe.expand')}
+            className="absolute right-2 top-11 z-[1000] rounded-lg border border-slate-700 bg-slate-900/80 p-1.5 text-slate-300 backdrop-blur hover:bg-slate-800">
+            {expanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+          </button>
+        )}
       </div>
 
       <div className="grid items-start gap-3 lg:grid-cols-[22rem_1fr]">
