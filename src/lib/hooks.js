@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useSyncExternalStore } from 'react'
 import { loadGroup } from './tle.js'
 import { fetchConditions } from './weather.js'
 import { fetchWorldLandmarks } from './worldLandmarks.js'
-import { SCAN_LIMIT, scanVisiblePasses, starlinkTrainCandidates } from './scan.js'
+import { SCAN_LIMIT, scanVisiblePasses } from './scan.js'
 
 export function useNow(intervalMs = 1000) {
   const [now, setNow] = useState(() => new Date())
@@ -116,17 +116,12 @@ export function useGroupScan(sats, group, location, startMs, nowMs) {
       setState({ status: 'idle', results: [] })
       return
     }
-    let entries = sats.map((s) => ({ id: s.id, name: s.name, tle: s.tle }))
-    let trains = false
-    if (entries.length > SCAN_LIMIT) {
-      // Too many to scan (Starlink): look only at fresh launches still flying in a low "train".
-      const fresh = group === 'starlink' ? starlinkTrainCandidates(entries) : []
-      if (!fresh.length || fresh.length > SCAN_LIMIT) {
-        setState({ status: group === 'starlink' ? 'noTrains' : 'tooMany', n: entries.length, results: [] })
-        return
-      }
-      entries = fresh
-      trains = true
+    const entries = sats.map((s) => ({ id: s.id, name: s.name, tle: s.tle }))
+    // Too many to scan (Starlink): the worker looks only for launches still bunched in a "train".
+    const trains = entries.length > SCAN_LIMIT && group === 'starlink'
+    if (entries.length > SCAN_LIMIT && !trains) {
+      setState({ status: 'tooMany', n: entries.length, results: [] })
+      return
     }
     setState((s) => ({ status: 'loading', n: entries.length, trains, results: s.results }))
     const msg = {
@@ -145,7 +140,9 @@ export function useGroupScan(sats, group, location, startMs, nowMs) {
       const id = setTimeout(() => setState({ status: 'ready', trains, results: scanVisiblePasses(msg.entries, msg.observer, msg) }), 50)
       return () => clearTimeout(id)
     }
-    worker.onmessage = (e) => setState(e.data.error ? { status: 'error', results: [] } : { status: 'ready', trains, results: e.data.results })
+    worker.onmessage = (e) => setState(e.data.error ? { status: 'error', results: [] }
+      : trains && !e.data.results.length ? { status: 'noTrains', results: [] }
+        : { status: 'ready', trains, results: e.data.results })
     worker.onerror = () => setState({ status: 'error', results: [] })
     worker.postMessage(msg)
     return () => worker.terminate()

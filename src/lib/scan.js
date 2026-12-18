@@ -1,4 +1,4 @@
-import { twoline2satrec } from 'satellite.js'
+import { twoline2satrec, propagate } from 'satellite.js'
 import { predictPasses } from './orbit.js'
 import { standardMagnitude } from './brightness.js'
 
@@ -10,6 +10,8 @@ export const SCAN_LIMIT = 600
  * entries: [{ id, name, tle: [l1, l2] }]. Times in the result are epoch ms so it can cross a worker boundary.
  */
 export function scanVisiblePasses(entries, observer, { start, hours = 24, group, now = start, trains = false } = {}) {
+  if (trains) entries = starlinkTrainCandidates(entries, new Date(now))
+  if (entries.length > SCAN_LIMIT) entries = entries.slice(0, SCAN_LIMIT)
   const out = []
   for (const e of entries) {
     let satrec
@@ -54,21 +56,44 @@ export const launchKey = (line1) => (/^\d{5}/.test(line1?.slice(9, 14) ?? '') ? 
 export const launchLabel = (key) => `${Number(key.slice(0, 2)) >= 57 ? 19 : 20}${key.slice(0, 2)}-${key.slice(2)}`
 
 /**
- * Starlink satellites still low after launch (mean motion above 15.45 rev/day, i.e. below ~425 km)
- * travel as a "train" of bright dots. Returns those satellites, tagged with their launch,
- * for launches with at least `minCount` of them. This keeps a 9,000-satellite group scannable.
+ * Find Starlink "trains": satellites from one launch still bunched together along their orbit,
+ * which look like a line of moving stars. (Once spread out around the orbit they are just
+ * scattered faint dots.) A launch counts when at least `minCount` of its satellites sit within
+ * `maxSpreadDeg` of each other at time `at`. Returns those satellites tagged with their launch.
  */
-export function starlinkTrainCandidates(entries, minCount = 5) {
+export function starlinkTrainCandidates(entries, at, { minCount = 5, maxSpreadDeg = 30 } = {}) {
   const byLaunch = new Map()
   for (const e of entries) {
     if (!/^STARLINK/i.test(e.name)) continue
     const key = launchKey(e.tle[0])
-    const meanMotion = parseFloat(e.tle[1].slice(52, 63))
-    if (!key || !(meanMotion > 15.45)) continue
+    if (!key) continue
     if (!byLaunch.has(key)) byLaunch.set(key, [])
-    byLaunch.get(key).push({ ...e, launch: key })
+    byLaunch.get(key).push(e)
   }
-  return [...byLaunch.values()].filter((list) => list.length >= minCount).flat()
+  const out = []
+  for (const [key, list] of byLaunch) {
+    if (list.length < minCount) continue
+    const pts = []
+    for (const e of list) {
+      try {
+        const rec = twoline2satrec(e.tle[0], e.tle[1])
+        const pv = propagate(rec, at)
+        const r = pv?.position
+        if (!r || typeof r === 'boolean') continue
+        const n = Math.hypot(r.x, r.y, r.z)
+        pts.push({ e, u: { x: r.x / n, y: r.y / n, z: r.z / n } })
+      } catch { /* skip */ }
+    }
+    // Biggest bunch: satellites within maxSpread of some member.
+    const cos = Math.cos((maxSpreadDeg / 2) * Math.PI / 180)
+    let best = []
+    for (const c of pts) {
+      const near = pts.filter((q) => c.u.x * q.u.x + c.u.y * q.u.y + c.u.z * q.u.z >= cos)
+      if (near.length > best.length) best = near
+    }
+    if (best.length >= minCount) out.push(...best.map((q) => ({ ...q.e, launch: key })))
+  }
+  return out
 }
 
 /** Fold passes of satellites from the same launch, minutes apart, into one train row. */

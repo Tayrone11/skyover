@@ -154,19 +154,20 @@ import { starlinkTrainCandidates, mergeTrains, launchKey, launchLabel } from '..
 
 describe('Starlink trains', () => {
   const l1 = (intl) => `1 99999U ${intl.padEnd(8)} 26351.50000000  .00010000  00000+0  10000-3 0  9990`
-  const l2 = (mm) => `2 99999  43.0000 100.0000 0001000  90.0000 270.0000 ${mm.toFixed(8).padStart(11)}    10`
-  const sat = (i, intl, mm) => ({ id: String(i), name: `STARLINK-${i}`, tle: [l1(intl), l2(mm)] })
+  const l2 = (ma) => `2 99999  43.0000 100.0000 0001000  90.0000 ${ma.toFixed(4).padStart(8)} 15.80000000    10`
+  const sat = (i, intl, ma) => ({ id: String(i), name: `STARLINK-${i}`, tle: [l1(intl), l2(ma)] })
+  const at = new Date('2026-12-17T12:00:00Z')
   it('reads launch designators', () => {
     expect(launchKey(l1('26201A'))).toBe('26201')
     expect(launchLabel('26201')).toBe('2026-201')
     expect(launchLabel('98067')).toBe('1998-067')
   })
-  it('keeps only low, fresh launches with enough satellites', () => {
-    const fresh = Array.from({ length: 6 }, (_, i) => sat(i, `26201${String.fromCharCode(65 + i)}`, 15.9))
-    const raised = Array.from({ length: 10 }, (_, i) => sat(100 + i, `24050${String.fromCharCode(65 + i)}`, 15.06))
-    const few = [sat(200, '26210A', 15.9), sat(201, '26210B', 15.9)]
-    const out = starlinkTrainCandidates([...fresh, ...raised, ...few])
-    expect(out.map((e) => e.id)).toEqual(fresh.map((e) => e.id))
+  it('finds launches still bunched together, not ones spread around the orbit', () => {
+    const train = Array.from({ length: 6 }, (_, i) => sat(i, `26201${String.fromCharCode(65 + i)}`, 10 + i * 2))
+    const spread = Array.from({ length: 12 }, (_, i) => sat(100 + i, `25050${String.fromCharCode(65 + i)}`, i * 30))
+    const few = [sat(200, '26210A', 50), sat(201, '26210B', 51)]
+    const out = starlinkTrainCandidates([...train, ...spread, ...few], at)
+    expect(out.map((e) => e.id).sort()).toEqual(train.map((e) => e.id).sort())
     expect(out[0].launch).toBe('26201')
   })
   it('folds passes of one launch minutes apart into one train', () => {
