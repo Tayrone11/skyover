@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Ориентиры',
     'header.install': 'Установить',
     'header.language': 'Язык',
+    'best.instead': 'Вместо этого: {sat} в {time} ({when})',
     'alert.arm': 'Напомнить',
     'alert.armed': 'Напоминание включено',
     'alert.hint': 'Уведомление за 5 минут (работает, пока SkyOver открыт во вкладке или установлен).',

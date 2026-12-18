@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Referencias',
     'header.install': 'Instalar',
     'header.language': 'Idioma',
+    'best.instead': 'En su lugar: {sat} a las {time} ({when})',
     'alert.arm': 'Recordarme',
     'alert.armed': 'Recordatorio activado',
     'alert.hint': 'Recibe un aviso 5 minutos antes (mientras SkyOver esté abierto en una pestaña o instalado).',

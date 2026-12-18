@@ -5,7 +5,7 @@ import CalendarButton from './CalendarButton.jsx'
 import { pickBestPass } from '../lib/bestPass.js'
 import { useI18n } from '../i18n/core.js'
 
-export default function TonightCard({ passes, conditions, now, timeZone, satName, landmarks, landmarkMode, onSelect, magEstimated, location, reminder, onRemind }) {
+export default function TonightCard({ passes, conditions, now, timeZone, satName, landmarks, landmarkMode, onSelect, magEstimated, location, reminder, onRemind, alternative, onPickAlternative }) {
   const { t, dir, elev, time, day, countdown, duration } = useI18n()
   const best = pickBestPass(passes, conditions, now)
 
@@ -15,6 +15,14 @@ export default function TonightCard({ passes, conditions, now, timeZone, satName
         <div className="flex items-center gap-2 text-sm text-slate-400"><MoonStar className="size-4 text-amber-400" /> {t('best.noneTitle')}</div>
         <p className="mt-2 text-lg font-semibold">{t('best.none', { sat: satName })}</p>
         <p className="mt-1 text-sm text-slate-400">{t('best.noneWhy')}</p>
+        {alternative && (
+          <button onClick={() => onPickAlternative(alternative.satId, alternative.passId)}
+            className="mt-3 flex w-full flex-wrap items-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-left text-sm text-cyan-100 hover:bg-cyan-500/20">
+            <Sparkles className="size-4 shrink-0 text-cyan-300" />
+            <span>{t('best.instead', { sat: alternative.name, time: time(new Date(alternative.start), timeZone), when: countdown(alternative.start - now) })}</span>
+            <BrightnessBadge magnitude={alternative.magnitude} estimated={alternative.magEstimated} />
+          </button>
+        )}
       </section>
     )
   }

@@ -244,7 +244,8 @@ export default function App() {
         <>
           <TonightCard passes={passes} conditions={conditions} now={now} timeZone={timeZone} satName={sat?.name}
             landmarks={landmarks} landmarkMode={landmarkMode} onSelect={setSelectedPassId}
-            magEstimated={stdMag?.estimated} location={location} reminder={reminder} onRemind={remindPass} />
+            magEstimated={stdMag?.estimated} location={location} reminder={reminder} onRemind={remindPass}
+            alternative={scan.results.find((r) => r.satId !== sat?.id && !r.docked.includes(sat?.name))} onPickAlternative={pickPass} />
           <SatelliteInfo sat={sat} state={state} />
         </>
       )}

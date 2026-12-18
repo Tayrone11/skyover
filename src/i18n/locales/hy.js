@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Ուղենիշներ',
     'header.install': 'Տեղադրել',
     'header.language': 'Լեզու',
+    'best.instead': 'Փոխարենը՝ {sat}, {time} ({when})',
     'alert.arm': 'Հիշեցնել',
     'alert.armed': 'Հիշեցումը միացված է',
     'alert.hint': 'Ծանուցում ստացեք 5 րոպե առաջ (աշխատում է, երբ SkyOver-ը բաց է կամ տեղադրված)։',

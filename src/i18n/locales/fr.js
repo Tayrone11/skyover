@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Repères',
     'header.install': 'Installer',
     'header.language': 'Langue',
+    'best.instead': 'À la place : {sat} à {time} ({when})',
     'alert.arm': 'Me rappeler',
     'alert.armed': 'Rappel activé',
     'alert.hint': 'Recevez une notification 5 minutes avant (tant que SkyOver est ouvert dans un onglet ou installé).',

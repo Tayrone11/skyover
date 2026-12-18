@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Landmarks',
     'header.install': 'Install app',
     'header.language': 'Language',
+    'best.instead': 'Instead: {sat} at {time} ({when})',
     'alert.arm': 'Remind me',
     'alert.armed': 'Reminder on',
     'alert.hint': 'Get a notification 5 minutes before (works while SkyOver is open in a tab or installed).',

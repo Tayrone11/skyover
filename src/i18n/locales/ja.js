@@ -7,6 +7,7 @@ export default {
     'header.landmarks': '目印',
     'header.install': 'インストール',
     'header.language': '言語',
+    'best.instead': '代わりに：{sat} {time}（{when}）',
     'alert.arm': '通知する',
     'alert.armed': '通知オン',
     'alert.hint': '5分前に通知します（SkyOverをタブで開いているか、インストールしている間）。',

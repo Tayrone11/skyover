@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Orientierungspunkte',
     'header.install': 'Installieren',
     'header.language': 'Sprache',
+    'best.instead': 'Stattdessen: {sat} um {time} ({when})',
     'alert.arm': 'Erinnern',
     'alert.armed': 'Erinnerung an',
     'alert.hint': 'Benachrichtigung 5 Minuten vorher (solange SkyOver in einem Tab offen oder installiert ist).',
