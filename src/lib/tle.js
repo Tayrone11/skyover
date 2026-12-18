@@ -9,7 +9,35 @@ export const GROUPS = [
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000
 const CACHE_PREFIX = 'skyover:tle:'
-const celestrakPath = (group) => `/NORAD/elements/gp.php?GROUP=${encodeURIComponent(group)}&FORMAT=tle`
+
+/**
+ * Besides the fixed groups, a "group" can be a search: `cat:20580` (NORAD catalog number)
+ * or `name:hubble` (CelesTrak name search). Returns null for anything else.
+ */
+export function parseSearchGroup(id) {
+  const m = /^(cat|name):(.+)$/.exec(id ?? '')
+  if (!m) return null
+  const value = m[2].trim()
+  if (m[1] === 'cat') return /^\d{1,9}$/.test(value) ? { kind: 'cat', value } : null
+  return value.length >= 2 && value.length <= 40 ? { kind: 'name', value } : null
+}
+
+/** Turn what someone typed into a search group id: digits mean a catalog number. */
+export function searchGroupFor(text) {
+  const q = (text ?? '').trim().replace(/^#/, '')
+  if (/^\d{1,9}$/.test(q)) return `cat:${Number(q)}`
+  return q.length >= 2 ? `name:${q.slice(0, 40)}` : null
+}
+
+export const isKnownGroup = (id) => GROUPS.some((g) => g.id === id) || parseSearchGroup(id) != null
+
+function celestrakPath(group) {
+  const search = parseSearchGroup(group)
+  const query = search?.kind === 'cat' ? `CATNR=${search.value}`
+    : search?.kind === 'name' ? `NAME=${encodeURIComponent(search.value)}`
+      : `GROUP=${encodeURIComponent(group)}`
+  return `/NORAD/elements/gp.php?${query}&FORMAT=tle`
+}
 
 /** Sources tried in order. The Vite proxy only exists under `npm run dev` / `preview`. */
 function sources(group) {
@@ -40,7 +68,9 @@ function writeCache(group, text) {
   } catch {
     // Quota exceeded (Starlink is large): drop other groups' caches and retry once.
     try {
-      for (const g of GROUPS) if (g.id !== group) localStorage.removeItem(CACHE_PREFIX + g.id)
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith(CACHE_PREFIX) && key !== CACHE_PREFIX + group) localStorage.removeItem(key)
+      }
       localStorage.setItem(CACHE_PREFIX + group, JSON.stringify(entry))
     } catch {
       /* caching is best-effort */
@@ -85,6 +115,11 @@ async function fetchText(url, signal) {
     throw err
   }
   const text = await res.text()
+  if (/no gp data found/i.test(text)) {
+    const err = new Error('not found')
+    err.notFound = true
+    throw err
+  }
   if (!looksLikeTle(text)) {
     // CelesTrak answers with a plain-text message when it rate-limits or the group is unknown.
     throw new Error(text.trim().slice(0, 120) || 'empty response')
@@ -110,6 +145,11 @@ export async function loadGroup(group, { signal, force = false } = {}) {
       return { sats: parseTle(text), fetchedAt: entry.fetchedAt, source: src.name, stale: false }
     } catch (e) {
       if (signal?.aborted) throw e
+      if (e.notFound) {
+        const err = new Error('No satellite matched that search.')
+        err.code = 'tle.notFound'
+        throw err
+      }
       errors.push(`${src.name}: ${e.message}`)
     }
   }

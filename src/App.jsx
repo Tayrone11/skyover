@@ -13,7 +13,7 @@ import ConditionsBadge from './components/ConditionsBadge.jsx'
 import TonightCard from './components/TonightCard.jsx'
 import LandmarkHelper from './components/LandmarkHelper.jsx'
 import SatelliteInfo, { SatellitePicker } from './components/SatelliteInfo.jsx'
-import { GROUPS } from './lib/tle.js'
+import { GROUPS, parseSearchGroup } from './lib/tle.js'
 import { useNow, useTleGroup, useConditions } from './lib/hooks.js'
 import { satState, toGeodetic, predictPasses } from './lib/orbit.js'
 import { standardMagnitude } from './lib/brightness.js'
@@ -112,6 +112,7 @@ export default function App() {
         <select value={group} onChange={(e) => changeGroup(e.target.value)} aria-label={t('header.group')}
           className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm focus:border-cyan-500 focus:outline-none">
           {GROUPS.map((g) => <option key={g.id} value={g.id}>{t(`group.${g.id}`)}</option>)}
+          {parseSearchGroup(group) && <option value={group}>{t('group.search', { q: `${parseSearchGroup(group).kind === 'cat' ? '#' : ''}${parseSearchGroup(group).value}` })}</option>}
         </select>
         <button onClick={refreshTle} title={t('header.refresh')} aria-label={t('header.refresh')}
           className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800">
@@ -154,7 +155,9 @@ export default function App() {
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
           <div className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4" /> {t(tle.error)}</div>
           {tle.details?.length > 0 && <div className="mt-1 text-xs text-amber-200/70">{tle.details.join(' · ')}</div>}
-          <button onClick={refreshTle} className="mt-2 rounded-lg border border-amber-500/40 px-3 py-1 text-xs hover:bg-amber-500/10">{t('tle.retry')}</button>
+          {tle.error === 'tle.notFound'
+            ? <button onClick={() => changeGroup('stations')} className="mt-2 rounded-lg border border-amber-500/40 px-3 py-1 text-xs hover:bg-amber-500/10">{t('group.stations')}</button>
+            : <button onClick={refreshTle} className="mt-2 rounded-lg border border-amber-500/40 px-3 py-1 text-xs hover:bg-amber-500/10">{t('tle.retry')}</button>}
         </div>
       )}
       {tle.warning && (
@@ -163,9 +166,10 @@ export default function App() {
         </div>
       )}
 
+      <SatellitePicker sats={tle.sats} selectedId={sat?.id} onSelect={selectSat}
+        onFind={(g) => { setGroup(g); setSelectedSatId(null); setSelectedPassId(null) }} />
       {tle.sats.length > 0 && (
         <>
-          <SatellitePicker sats={tle.sats} selectedId={sat?.id} onSelect={selectSat} />
           <TonightCard passes={passes} conditions={conditions} now={now} timeZone={timeZone} satName={sat?.name}
             landmarks={landmarks} landmarkMode={landmarkMode} onSelect={setSelectedPassId}
             magEstimated={stdMag?.estimated} location={location} />

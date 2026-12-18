@@ -1,4 +1,4 @@
-import { GROUPS } from './tle.js'
+import { isKnownGroup } from './tle.js'
 
 const num = (v, min, max) => {
   if (v == null || v === '') return null
@@ -21,7 +21,7 @@ export function parseShareParams(search) {
     out.location = { name: place || `${lat.toFixed(2)}, ${lon.toFixed(2)}`, lat, lon, elevation }
   }
   const g = q.get('g')
-  if (g && GROUPS.some((x) => x.id === g)) out.group = g
+  if (g && isKnownGroup(g)) out.group = g
   const sat = q.get('sat')
   if (sat && /^\d{1,9}$/.test(sat)) out.satId = sat
   return out

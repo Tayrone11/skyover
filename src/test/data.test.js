@@ -85,3 +85,39 @@ describe('pickBestPass', () => {
     expect(pickBestPass([{ ...mk('x', 1, 60), visible: false }], null, now)).toBeNull()
   })
 })
+
+import { parseSearchGroup, searchGroupFor, isKnownGroup } from '../lib/tle.js'
+
+describe('satellite search groups', () => {
+  it('turns typed text into a search', () => {
+    expect(searchGroupFor('25544')).toBe('cat:25544')
+    expect(searchGroupFor(' #020580 ')).toBe('cat:20580')
+    expect(searchGroupFor('hubble')).toBe('name:hubble')
+    expect(searchGroupFor('x')).toBeNull()
+  })
+  it('validates search ids', () => {
+    expect(parseSearchGroup('cat:20580')).toEqual({ kind: 'cat', value: '20580' })
+    expect(parseSearchGroup('name:NOAA 19')).toEqual({ kind: 'name', value: 'NOAA 19' })
+    expect(parseSearchGroup('cat:abc')).toBeNull()
+    expect(parseSearchGroup('stations')).toBeNull()
+    expect(isKnownGroup('stations')).toBe(true)
+    expect(isKnownGroup('name:hubble')).toBe(true)
+    expect(isKnownGroup('bogus')).toBe(false)
+  })
+})
+
+describe('loadGroup searches', () => {
+  beforeEach(() => { globalThis.localStorage = memoryStorage() })
+  it('asks CelesTrak by catalog number and name', async () => {
+    const urls = []
+    globalThis.fetch = vi.fn(async (u) => { urls.push(u); return new Response(ISS_TLE) })
+    await loadGroup('cat:25544')
+    await loadGroup('name:iss zarya')
+    expect(urls[0]).toContain('gp.php?CATNR=25544&FORMAT=tle')
+    expect(urls[1]).toContain('gp.php?NAME=iss%20zarya&FORMAT=tle')
+  })
+  it('reports "not found" instead of a network error', async () => {
+    globalThis.fetch = vi.fn(async () => new Response('No GP data found'))
+    await expect(loadGroup('cat:99999')).rejects.toMatchObject({ code: 'tle.notFound' })
+  })
+})
