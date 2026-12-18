@@ -238,14 +238,16 @@ export default function App() {
           </section>
           <LandmarkHelper source={landmarkSource} landmarks={landmarks} landmarkMode={landmarkMode} state={state} satName={sat?.name} pointerTarget={pointerTarget} />
         </div>
-        <PassList passes={passes} now={now} conditions={conditions} timeZone={timeZone}
-          selectedId={domePass?.id} onSelect={setSelectedPassId}
-          visibleOnly={visibleOnly} onToggleVisible={() => setVisibleOnly((v) => !v)}
-          landmarks={landmarks} landmarkMode={landmarkMode} computing={tle.status === 'loading' && !tle.sats.length}
-          satName={sat?.name} magEstimated={stdMag?.estimated} location={location} />
+        <div className="flex flex-col gap-3">
+          <PassList passes={passes} now={now} conditions={conditions} timeZone={timeZone}
+            selectedId={domePass?.id} onSelect={setSelectedPassId}
+            visibleOnly={visibleOnly} onToggleVisible={() => setVisibleOnly((v) => !v)}
+            landmarks={landmarks} landmarkMode={landmarkMode} computing={tle.status === 'loading' && !tle.sats.length}
+            satName={sat?.name} magEstimated={stdMag?.estimated} location={location} />
+          <BestPasses scan={scan} groupName={groupName} now={now} timeZone={timeZone} conditions={conditions}
+            selectedPassId={domePass?.id} onPick={pickPass} />
+        </div>
       </div>
-      <BestPasses scan={scan} groupName={groupName} now={now} timeZone={timeZone} conditions={conditions}
-        selectedPassId={domePass?.id} onPick={pickPass} />
 
       <footer className="pb-4 pt-2 text-center text-xs text-slate-600">
         {t('footer.data')}{tle.source ? ` (${t('footer.age', { src: t(`src.${tle.source}`), n: dataAge ?? 0 })})` : ''} · {t('footer.weather')}
