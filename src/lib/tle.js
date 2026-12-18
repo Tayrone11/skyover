@@ -161,6 +161,7 @@ export async function loadGroup(group, { signal, force = false } = {}) {
   }
 
   const errors = []
+  let limited = 0
   for (const src of sources(group)) {
     try {
       // Starlink is ~1.8 MB: give it (and the slower proxy) more time.
@@ -176,6 +177,7 @@ export async function loadGroup(group, { signal, force = false } = {}) {
         throw err
       }
       errors.push(`${src.name}: ${e.message}`)
+      if (e.status === 403 || e.status === 429) limited++
     }
   }
 
@@ -189,7 +191,8 @@ export async function loadGroup(group, { signal, force = false } = {}) {
     }
   }
   const err = new Error('Could not load orbital data from CelesTrak. It may be rate-limiting or unreachable; try again in a few minutes.')
-  err.code = 'tle.failed'
+  // CelesTrak refuses repeat downloads of unchanged data for up to ~2 hours: say so plainly.
+  err.code = limited > 0 ? 'tle.limited' : 'tle.failed'
   err.details = errors
   throw err
 }

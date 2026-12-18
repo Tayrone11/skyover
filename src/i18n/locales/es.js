@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Referencias',
     'header.install': 'Instalar',
     'header.language': 'Idioma',
+    'tle.limited': 'CelesTrak está limitando las descargas de este grupo desde tu conexión (rechaza repetir los mismos datos durante hasta dos horas). Prueba otro grupo o vuelve más tarde.',
     'scan.trainsTitle': 'Trenes Starlink en las próximas 24 horas',
     'scan.trainsSub': 'Los lanzamientos recientes aún en órbita baja parecen una fila de estrellas en movimiento.',
     'scan.noTrains': 'Ahora no hay lanzamientos recientes de Starlink lo bastante bajos para formar un tren visible. Vuelve unos días después del próximo lanzamiento.',

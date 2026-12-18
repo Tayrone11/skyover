@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Landmarks',
     'header.install': 'Install app',
     'header.language': 'Language',
+    'tle.limited': 'CelesTrak is limiting downloads of this group from your connection (it refuses repeat downloads of the same data for up to two hours). Try another group, or come back later.',
     'scan.trainsTitle': 'Starlink trains in the next 24 hours',
     'scan.trainsSub': 'Fresh launches still in low orbit look like a line of moving stars.',
     'scan.noTrains': 'No fresh Starlink launches are low enough to form a visible train right now. Check again a few days after the next launch.',

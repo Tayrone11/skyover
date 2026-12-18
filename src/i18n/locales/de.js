@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Orientierungspunkte',
     'header.install': 'Installieren',
     'header.language': 'Sprache',
+    'tle.limited': 'CelesTrak begrenzt Downloads dieser Gruppe von deiner Verbindung (dieselben Daten werden bis zu zwei Stunden nicht erneut geliefert). Probier eine andere Gruppe oder schau später wieder vorbei.',
     'scan.trainsTitle': 'Starlink-Züge in den nächsten 24 Stunden',
     'scan.trainsSub': 'Frisch gestartete Satelliten in niedriger Bahn sehen aus wie eine Kette wandernder Sterne.',
     'scan.noTrains': 'Gerade ist kein frischer Starlink-Start niedrig genug für einen sichtbaren Zug. Schau ein paar Tage nach dem nächsten Start wieder vorbei.',

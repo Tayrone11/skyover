@@ -133,3 +133,11 @@ describe('Starlink sources', () => {
     expect(urls.some((u) => u.includes('GROUP=starlink'))).toBe(true)
   })
 })
+
+describe('rate limits', () => {
+  beforeEach(() => { globalThis.localStorage = memoryStorage() })
+  it('explains a CelesTrak download limit instead of a generic failure', async () => {
+    globalThis.fetch = vi.fn(async (u) => (u.includes('allorigins') ? new Response('timeout', { status: 408 }) : new Response('blocked', { status: 403 })))
+    await expect(loadGroup('visual')).rejects.toMatchObject({ code: 'tle.limited' })
+  })
+})

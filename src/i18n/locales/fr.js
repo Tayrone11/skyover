@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Repères',
     'header.install': 'Installer',
     'header.language': 'Langue',
+    'tle.limited': 'CelesTrak limite le téléchargement de ce groupe depuis votre connexion (il refuse de renvoyer les mêmes données pendant jusqu’à deux heures). Essayez un autre groupe ou revenez plus tard.',
     'scan.trainsTitle': 'Trains Starlink des prochaines 24 h',
     'scan.trainsSub': 'Les lancements récents encore en orbite basse ressemblent à une file d’étoiles en mouvement.',
     'scan.noTrains': 'Aucun lancement Starlink récent n’est assez bas pour former un train visible en ce moment. Revenez quelques jours après le prochain lancement.',
