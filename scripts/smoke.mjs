@@ -74,14 +74,33 @@ try {
       dome: !!document.querySelector('svg[role=img]'),
       map: !!document.querySelector('.leaflet-container'),
       passes: document.querySelectorAll('ul.divide-y > li').length,
+      best: document.querySelectorAll('#best-passes li').length,
     }))
     check(`[${lang}] html lang set`, info.htmlLang.startsWith(lang), info.htmlLang)
     check(`[${lang}] satellite loaded`, info.text.includes('ISS (ZARYA)'))
     check(`[${lang}] sky dome and map render`, info.dome && info.map)
     check(`[${lang}] passes listed`, info.passes > 0, `${info.passes} passes`)
+    check(`[${lang}] group scan (web worker) lists best passes`, info.best > 0, `${info.best} rows`)
     const raw = info.text.match(RAW_KEY)
     check(`[${lang}] no untranslated keys`, !raw, raw?.[0])
     check(`[${lang}] no console errors`, problems.length === 0, problems.slice(0, 3).join(' | '))
+    await page.close()
+  }
+
+  {
+    const { page, problems } = await openPage('en')
+    const before = await page.$eval('section h2', (e) => e.innerText)
+    const target = await page.$$eval('#best-passes li button', (bs) => {
+      const b = bs.find((x) => !x.innerText.includes('ISS'))
+      return b ? b.innerText.split('\n')[0] : null
+    })
+    if (target) {
+      await page.evaluate((name) => [...document.querySelectorAll('#best-passes li button')].find((x) => x.innerText.startsWith(name)).click(), target)
+      await new Promise((r) => setTimeout(r, 500))
+      const after = await page.$eval('section h2', (e) => e.innerText)
+      check('picking a best pass selects that satellite', after.includes(target), `${before} -> ${after}`)
+    }
+    check('best passes: no console errors', problems.length === 0, problems.slice(0, 3).join(' | '))
     await page.close()
   }
 

@@ -3,6 +3,7 @@ import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2, Download, Lan
 import AboutDialog from './components/AboutDialog.jsx'
 import TonightStrip from './components/TonightStrip.jsx'
 import ShareButton from './components/ShareButton.jsx'
+import BestPasses from './components/BestPasses.jsx'
 import { parseShareParams, clearShareParams } from './lib/share.js'
 import LocationBar from './components/LocationBar.jsx'
 import { DEFAULT_LOCATION } from './config/defaults.js'
@@ -13,7 +14,7 @@ import TonightCard from './components/TonightCard.jsx'
 import LandmarkHelper from './components/LandmarkHelper.jsx'
 import SatelliteInfo, { SatellitePicker } from './components/SatelliteInfo.jsx'
 import { GROUPS, parseSearchGroup } from './lib/tle.js'
-import { useNow, useTleGroup, useConditions, useOnline } from './lib/hooks.js'
+import { useNow, useTleGroup, useConditions, useOnline, useGroupScan } from './lib/hooks.js'
 import { satState, toGeodetic, predictPasses } from './lib/orbit.js'
 import { standardMagnitude } from './lib/brightness.js'
 import { useInstallPrompt } from './lib/install.js'
@@ -81,11 +82,13 @@ export default function App() {
   // Recompute passes every 10 minutes (and on satellite/location change).
   const passTick = Math.floor(now.getTime() / 600000)
   const stdMag = useMemo(() => (sat ? standardMagnitude(sat, group) : null), [sat, group])
+  const passStartMs = passTick * 600000 - 15 * 60000
+  const scan = useGroupScan(tle.sats, group, location, passStartMs, passTick * 600000)
   const passes = useMemo(() => {
     if (!sat) return []
-    const start = new Date(passTick * 600000 - 15 * 60000)
+    const start = new Date(passStartMs)
     return predictPasses(sat.satrec, location, { start, hours: 48, standardMag: stdMag?.mag ?? null }).filter((p) => p.setTime.getTime() > passTick * 600000)
-  }, [sat, location, passTick, stdMag])
+  }, [sat, location, passTick, passStartMs, stdMag])
 
   const domePass = useMemo(() => {
     const t = now.getTime()
@@ -106,6 +109,13 @@ export default function App() {
   const landmarkSource = city ? 'curated' : world.status
 
   const selectSat = useCallback((id) => { setSelectedSatId(id); setSelectedPassId(null) }, [])
+  const pickPass = (satId, passId) => {
+    setSelectedSatId(satId)
+    setSelectedPassId(passId)
+    document.getElementById('sky-dome')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
+  }
+  const search = parseSearchGroup(group)
+  const groupName = search ? t('group.search', { q: `${search.kind === 'cat' ? '#' : ''}${search.value}` }) : t(`group.${group}`)
   const changeGroup = (g) => { setGroup(g); setSelectedPassId(null) }
 
   const dataAge = tle.fetchedAt ? Math.round((now.getTime() - tle.fetchedAt) / 60000) : null
@@ -120,7 +130,7 @@ export default function App() {
         <select value={group} onChange={(e) => changeGroup(e.target.value)} aria-label={t('header.group')}
           className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm focus:border-cyan-500 focus:outline-none">
           {GROUPS.map((g) => <option key={g.id} value={g.id}>{t(`group.${g.id}`)}</option>)}
-          {parseSearchGroup(group) && <option value={group}>{t('group.search', { q: `${parseSearchGroup(group).kind === 'cat' ? '#' : ''}${parseSearchGroup(group).value}` })}</option>}
+          {search && <option value={group}>{groupName}</option>}
         </select>
         <button onClick={refreshTle} title={t('header.refresh')} aria-label={t('header.refresh')}
           className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800">
@@ -202,7 +212,7 @@ export default function App() {
 
       <div className="grid items-start gap-3 lg:grid-cols-[22rem_1fr]">
         <div className="flex flex-col gap-3">
-          <section className="rounded-xl border border-slate-800 bg-space-900/80 p-3">
+          <section id="sky-dome" className="rounded-xl border border-slate-800 bg-space-900/80 p-3">
             <div className="mb-1 flex items-center justify-between">
               <h2 className="text-sm font-semibold">{t('dome.title')}</h2>
               <span className="flex items-center gap-1 text-xs text-slate-400">{t('dome.now')} <ConditionsBadge conditions={conditions} date={now} /></span>
@@ -217,6 +227,8 @@ export default function App() {
           landmarks={landmarks} landmarkMode={landmarkMode} computing={tle.status === 'loading' && !tle.sats.length}
           satName={sat?.name} magEstimated={stdMag?.estimated} location={location} />
       </div>
+      <BestPasses scan={scan} groupName={groupName} now={now} timeZone={timeZone} conditions={conditions}
+        selectedPassId={domePass?.id} onPick={pickPass} />
 
       <footer className="pb-4 pt-2 text-center text-xs text-slate-600">
         {t('footer.data')}{tle.source ? ` (${t('footer.age', { src: t(`src.${tle.source}`), n: dataAge ?? 0 })})` : ''} · {t('footer.weather')}

@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useSyncExternalStore } from 'react'
 import { loadGroup } from './tle.js'
 import { fetchConditions } from './weather.js'
 import { fetchWorldLandmarks } from './worldLandmarks.js'
+import { SCAN_LIMIT, scanVisiblePasses } from './scan.js'
 
 export function useNow(intervalMs = 1000) {
   const [now, setNow] = useState(() => new Date())
@@ -101,4 +102,45 @@ function subscribeOnline(cb) {
 /** Browser connectivity (navigator.onLine), live. */
 export function useOnline() {
   return useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true)
+}
+
+/**
+ * Visible passes of every satellite in the loaded group over the next 24 h, computed in a
+ * Web Worker so the page stays smooth. `startMs` must match the pass list's start so pass ids agree.
+ */
+export function useGroupScan(sats, group, location, startMs, nowMs) {
+  const [state, setState] = useState({ status: 'idle', results: [] })
+  const { lat, lon, elevation } = location
+  useEffect(() => {
+    if (!sats.length) {
+      setState({ status: 'idle', results: [] })
+      return
+    }
+    if (sats.length > SCAN_LIMIT) {
+      setState({ status: 'tooMany', n: sats.length, results: [] })
+      return
+    }
+    setState((s) => ({ status: 'loading', n: sats.length, results: s.results }))
+    const msg = {
+      entries: sats.map((s) => ({ id: s.id, name: s.name, tle: s.tle })),
+      observer: { lat, lon, elevation },
+      start: startMs, hours: 24, group, now: nowMs,
+    }
+    let worker
+    try {
+      worker = new Worker(new URL('./scan.worker.js', import.meta.url), { type: 'module' })
+    } catch {
+      worker = null
+    }
+    if (!worker) {
+      // No worker support: compute on the main thread, after the current frame.
+      const id = setTimeout(() => setState({ status: 'ready', results: scanVisiblePasses(msg.entries, msg.observer, { ...msg, start: msg.start }) }), 50)
+      return () => clearTimeout(id)
+    }
+    worker.onmessage = (e) => setState(e.data.error ? { status: 'error', results: [] } : { status: 'ready', results: e.data.results })
+    worker.onerror = () => setState({ status: 'error', results: [] })
+    worker.postMessage(msg)
+    return () => worker.terminate()
+  }, [sats, group, lat, lon, elevation, startMs, nowMs])
+  return state
 }

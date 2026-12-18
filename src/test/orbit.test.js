@@ -102,3 +102,25 @@ describe('visible part of a pass', () => {
     for (const p of passes.filter((x) => !x.visible)) expect(p.visibleMaxEl).toBeNull()
   })
 })
+
+import { scanVisiblePasses, rankPasses } from '../lib/scan.js'
+
+describe('group scan', () => {
+  const sats = parseTle(ISS_TLE)
+  const entries = sats.map((s) => ({ id: s.id, name: s.name, tle: s.tle }))
+  const results = scanVisiblePasses(entries, YEREVAN, { start: EPOCH.getTime(), hours: 24, group: 'stations' })
+
+  it('finds visible passes and uses the same pass ids as the pass list', () => {
+    expect(results.length).toBeGreaterThan(0)
+    const issIds = predictPasses(sats[0].satrec, YEREVAN, { start: EPOCH, hours: 24 }).filter((p) => p.visible).map((p) => p.id)
+    const scanned = results.filter((r) => r.satId === '25544').map((r) => r.passId)
+    expect(scanned.sort()).toEqual(issIds.sort())
+  })
+  it('ranks brighter passes first', () => {
+    for (let i = 1; i < results.length; i++) expect(rankPasses(results[i - 1], results[i])).toBeLessThanOrEqual(0)
+  })
+  it('skips broken element sets instead of failing', () => {
+    const bad = [{ id: '1', name: 'BAD', tle: ['1 garbage', '2 garbage'] }, ...entries]
+    expect(scanVisiblePasses(bad, YEREVAN, { start: EPOCH.getTime(), hours: 24 }).length).toBe(results.length)
+  })
+})
