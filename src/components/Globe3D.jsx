@@ -292,7 +292,7 @@ export default function Globe3D({ sats, sat, pass, observer, follow, onSelect })
     const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; setLoop() })
     io.observe(host)
     document.addEventListener('visibilitychange', setLoop)
-    const ro = new ResizeObserver(() => {
+    const fit = () => {
       const w = host.clientWidth
       const h = host.clientHeight
       renderer.setSize(w, h)
@@ -301,7 +301,9 @@ export default function Globe3D({ sats, sat, pass, observer, follow, onSelect })
       camera.fov = camera.aspect >= 1 ? 40 : (2 * Math.atan(Math.tan((20 * Math.PI) / 180) / camera.aspect) * 180) / Math.PI
       camera.updateProjectionMatrix()
       resize()
-    })
+    }
+    fit() // size it now: ResizeObserver only reports after the next paint
+    const ro = new ResizeObserver(fit)
     ro.observe(host)
     setLoop()
 
