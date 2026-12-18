@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2, Download, Languages, Info, WifiOff } from 'lucide-react'
 import AboutDialog from './components/AboutDialog.jsx'
 import TonightStrip from './components/TonightStrip.jsx'
@@ -6,7 +6,6 @@ import ShareButton from './components/ShareButton.jsx'
 import { parseShareParams, clearShareParams } from './lib/share.js'
 import LocationBar from './components/LocationBar.jsx'
 import { DEFAULT_LOCATION } from './config/defaults.js'
-import MapView from './components/MapView.jsx'
 import SkyDome from './components/SkyDome.jsx'
 import PassList from './components/PassList.jsx'
 import ConditionsBadge from './components/ConditionsBadge.jsx'
@@ -23,6 +22,9 @@ import { cityFor, landmarkBearings } from './lib/landmarks.js'
 import { selectLandmarks } from './lib/worldLandmarks.js'
 import { useWorldLandmarks } from './lib/hooks.js'
 import { LANGUAGES } from './i18n/strings.js'
+
+// Leaflet is the biggest dependency; load it after the first paint so the Tonight card shows sooner.
+const MapView = lazy(() => import('./components/MapView.jsx'))
 
 const PREFS_KEY = 'skyover:prefs'
 const ISS_ID = '25544'
@@ -189,7 +191,9 @@ export default function App() {
       )}
 
       <div className="relative h-[45vh] min-h-72 overflow-hidden rounded-xl border border-slate-800">
-        <MapView observer={location} sat={sat} state={state} sats={tle.sats} now={now} follow={follow} onSelect={selectSat} />
+        <Suspense fallback={<div className="flex h-full items-center justify-center text-slate-600"><Loader2 className="size-5 animate-spin" /></div>}>
+          <MapView observer={location} sat={sat} state={state} sats={tle.sats} now={now} follow={follow} onSelect={selectSat} />
+        </Suspense>
         <button onClick={() => setFollow((f) => !f)} title={t('map.follow')}
           className={`absolute right-2 top-2 z-[1000] inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs backdrop-blur ${follow ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-200' : 'border-slate-700 bg-slate-900/80 text-slate-300'}`}>
           <LocateFixed className="size-3.5" /> {t('map.follow')}

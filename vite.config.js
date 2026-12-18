@@ -20,4 +20,17 @@ export default defineConfig({
   preview: { proxy: celestrakProxy },
   // satellite.js 7 ships an optional WASM/pthreads build; its worker needs ES module output.
   worker: { format: 'es' },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries change rarely: separate chunks stay cached in the browser across app updates.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'satellite', test: /node_modules[\\/]satellite\.js[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 })
