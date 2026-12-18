@@ -67,7 +67,7 @@ export default function SatelliteInfo({ sat, state }) {
   const { t } = useI18n()
   if (!sat) return null
   return (
-    <section className="rounded-xl border border-slate-800 bg-space-900/80 p-3">
+    <section id="sat-info" className="rounded-xl border border-slate-800 bg-space-900/80 p-3">
       <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
         <Satellite className="size-4 text-cyan-400" /> {sat.name}
         <span className="font-normal text-slate-500">#{sat.id}</span>

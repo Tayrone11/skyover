@@ -39,6 +39,7 @@ which most people can't turn into a direction in the real world. SkyOver answers
 - **Share links** that open the same place and satellite (rounded to ~1 km, and a GPS fix is never named).
 - **Point your phone**: on phones, the compass and tilt sensors guide you ("turn right 40°, raise 20°") until the back camera faces the satellite or where it will appear.
 - **Heads-up banner and reminders**: a banner when the satellite is about to appear, and an optional notification 5 minutes before.
+- **First-time guide**: five short steps for people who have never looked for a satellite.
 - **Calendar reminders** (.ics file or Google Calendar) with a 10-minute alert.
 - **7 languages**: English, Armenian, Russian, French, Spanish, German and Japanese.
 - **Installable** on phones as an app, with an offline app shell.

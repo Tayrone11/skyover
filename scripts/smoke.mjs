@@ -91,7 +91,7 @@ try {
 
   {
     const { page, problems } = await openPage('en')
-    const before = await page.$eval('section h2', (e) => e.innerText)
+    const before = await page.$eval('#sat-info h2', (e) => e.innerText)
     const target = await page.$$eval('#best-passes li button', (bs) => {
       const b = bs.find((x) => !x.innerText.includes('ISS'))
       return b ? b.innerText.split('\n')[0] : null
@@ -99,7 +99,7 @@ try {
     if (target) {
       await page.evaluate((name) => [...document.querySelectorAll('#best-passes li button')].find((x) => x.innerText.startsWith(name)).click(), target)
       await new Promise((r) => setTimeout(r, 500))
-      const after = await page.$eval('section h2', (e) => e.innerText)
+      const after = await page.$eval('#sat-info h2', (e) => e.innerText)
       check('picking a best pass selects that satellite', after.includes(target), `${before} -> ${after}`)
     }
     check('best passes: no console errors', problems.length === 0, problems.slice(0, 3).join(' | '))

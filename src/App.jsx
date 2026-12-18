@@ -5,6 +5,7 @@ import TonightStrip from './components/TonightStrip.jsx'
 import ShareButton from './components/ShareButton.jsx'
 import BestPasses from './components/BestPasses.jsx'
 import PassAlert from './components/PassAlert.jsx'
+import Guide from './components/Guide.jsx'
 import { enableNotifications, notify, nextVisiblePass } from './lib/alerts.js'
 import { parseShareParams, clearShareParams } from './lib/share.js'
 import LocationBar from './components/LocationBar.jsx'
@@ -31,6 +32,7 @@ import { LANGUAGES } from './i18n/strings.js'
 const MapView = lazy(() => import('./components/MapView.jsx'))
 
 const PREFS_KEY = 'skyover:prefs'
+const GUIDE_KEY = 'skyover:guideSeen'
 const ISS_ID = '25544'
 
 function loadPrefs() {
@@ -55,6 +57,17 @@ export default function App() {
   const [selectedSatId, setSelectedSatId] = useState(initial.satId ?? ISS_ID)
   const [selectedPassId, setSelectedPassId] = useState(null)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(() => {
+    try { return !localStorage.getItem(GUIDE_KEY) } catch { return true }
+  })
+  const closeGuide = () => {
+    setGuideOpen(false)
+    try { localStorage.setItem(GUIDE_KEY, '1') } catch { /* ignore */ }
+  }
+  const openGuide = () => {
+    setGuideOpen(true)
+    requestAnimationFrame(() => document.getElementById('guide')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+  }
 
   useEffect(clearShareParams, [])
 
@@ -246,6 +259,7 @@ export default function App() {
             landmarks={landmarks} landmarkMode={landmarkMode} onSelect={setSelectedPassId}
             magEstimated={stdMag?.estimated} location={location} reminder={reminder} onRemind={remindPass}
             alternative={scan.results.find((r) => r.satId !== sat?.id && !r.docked.includes(sat?.name))} onPickAlternative={pickPass} />
+          {guideOpen && <Guide onClose={closeGuide} />}
           <SatelliteInfo sat={sat} state={state} />
         </>
       )}
@@ -287,6 +301,7 @@ export default function App() {
         {conditions.status === 'error' && <span className="text-amber-400/80"> · {t(conditions.error)}</span>}
         {conditions.status === 'ready' && conditions.data.stale && <span className="text-amber-400/80"> · {t('wx.stale')}</span>}
         {' '}· {t('footer.free')}
+        {' '}· <button onClick={openGuide} className="underline hover:text-slate-400">{t('guide.open')}</button>
         {' '}· <button onClick={() => setAboutOpen(true)} className="underline hover:text-slate-400">{t('about.open')}</button>
       </footer>
       <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
