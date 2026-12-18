@@ -22,9 +22,18 @@ export function parseSearchGroup(id) {
   return value.length >= 2 && value.length <= 40 ? { kind: 'name', value } : null
 }
 
+/** Everyday names that differ from the catalog name (CelesTrak lists Hubble as "HST"). */
+const ALIASES = {
+  hubble: 20580, 'hubble space telescope': 20580, hst: 20580,
+  iss: 25544, 'international space station': 25544, zarya: 25544,
+  tiangong: 48274, css: 48274, 'chinese space station': 48274, tianhe: 48274,
+}
+
 /** Turn what someone typed into a search group id: digits mean a catalog number. */
 export function searchGroupFor(text) {
   const q = (text ?? '').trim().replace(/^#/, '')
+  const alias = ALIASES[q.toLowerCase()]
+  if (alias) return `cat:${alias}`
   if (/^\d{1,9}$/.test(q)) return `cat:${Number(q)}`
   return q.length >= 2 ? `name:${q.slice(0, 40)}` : null
 }
@@ -109,6 +118,15 @@ function looksLikeTle(text) {
 
 async function fetchText(url, signal) {
   const res = await fetch(url, { signal })
+  // CelesTrak answers an unknown search with HTTP 404 and this exact message.
+  if (res.status === 404) {
+    const body = await res.text().catch(() => '')
+    if (/no gp data found/i.test(body)) {
+      const err = new Error('not found')
+      err.notFound = true
+      throw err
+    }
+  }
   if (!res.ok) {
     const err = new Error(res.status === 403 || res.status === 429 ? `rate-limited (HTTP ${res.status})` : `HTTP ${res.status}`)
     err.status = res.status

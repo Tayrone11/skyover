@@ -92,7 +92,8 @@ describe('satellite search groups', () => {
   it('turns typed text into a search', () => {
     expect(searchGroupFor('25544')).toBe('cat:25544')
     expect(searchGroupFor(' #020580 ')).toBe('cat:20580')
-    expect(searchGroupFor('hubble')).toBe('name:hubble')
+    expect(searchGroupFor('Hubble')).toBe('cat:20580')
+    expect(searchGroupFor('noaa 19')).toBe('name:noaa 19')
     expect(searchGroupFor('x')).toBeNull()
   })
   it('validates search ids', () => {
@@ -117,7 +118,8 @@ describe('loadGroup searches', () => {
     expect(urls[1]).toContain('gp.php?NAME=iss%20zarya&FORMAT=tle')
   })
   it('reports "not found" instead of a network error', async () => {
-    globalThis.fetch = vi.fn(async () => new Response('No GP data found'))
+    globalThis.fetch = vi.fn(async () => new Response('No GP data found', { status: 404 }))
     await expect(loadGroup('cat:99999')).rejects.toMatchObject({ code: 'tle.notFound' })
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1) // no pointless retry through the proxy
   })
 })
