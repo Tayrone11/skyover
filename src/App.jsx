@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RefreshCw, Landmark, LocateFixed, AlertTriangle, Loader2, Download, Languages, Info } from 'lucide-react'
 import AboutDialog from './components/AboutDialog.jsx'
+import TonightStrip from './components/TonightStrip.jsx'
 import LocationBar from './components/LocationBar.jsx'
 import { DEFAULT_LOCATION } from './config/defaults.js'
 import MapView from './components/MapView.jsx'
@@ -135,6 +136,7 @@ export default function App() {
       </header>
 
       <LocationBar location={location} onChange={(l) => { setLocation(l); setSelectedPassId(null) }} />
+      <TonightStrip location={location} now={now} timeZone={timeZone} />
 
       {tle.status === 'loading' && !tle.sats.length && (
         <div className="flex items-center gap-2 rounded-xl border border-slate-800 p-3 text-sm text-slate-400">

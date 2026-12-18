@@ -106,3 +106,23 @@ describe('day/night and footprint', () => {
     expect(footprintRadiusM(420, 15)).toBeLessThan(footprintRadiusM(420, 0))
   })
 })
+
+import { tonight, moonPhase } from '../lib/skyEvents.js'
+describe('tonight', () => {
+  it('finds Yerevan sunset ~17:37 local and darkness after it in December', () => {
+    const r = tonight({ lat: 40.1872, lon: 44.5152, elevation: 1000 }, new Date('2026-12-18T10:00:00Z'))
+    expect(r.sunset.toISOString().slice(11, 16)).toMatch(/^13:3\d$/)
+    expect(r.darkStart > r.sunset).toBe(true)
+    expect(r.darkEnd > r.darkStart).toBe(true)
+    expect(r.sunrise > r.darkEnd).toBe(true)
+  })
+  it('reports no dark sky during polar summer', () => {
+    const r = tonight({ lat: 69.65, lon: 18.96, elevation: 0 }, new Date('2026-06-21T12:00:00Z')) // Tromsø
+    expect(r.darkStart).toBeNull()
+    expect(r.isDark).toBe(false)
+  })
+  it('knows full and new Moon', () => {
+    expect(moonPhase(new Date('2000-01-21T04:40:00Z')).name).toBe('full')
+    expect(moonPhase(new Date('2000-01-06T18:14:00Z')).illumination).toBeLessThan(0.01)
+  })
+})
