@@ -63,11 +63,8 @@ export function mergeDocked(ranked) {
 
 const angleDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180)
 
-/** Known-bright first (lower magnitude), then higher in the sky, then sooner. */
+/** Known-bright first (magnitude in half-magnitude steps), then higher in the sky, then sooner. */
 export function rankPasses(a, b) {
-  const ma = a.magnitude ?? 99
-  const mb = b.magnitude ?? 99
-  if (Math.abs(ma - mb) > 0.3) return ma - mb
-  if (Math.abs(a.maxEl - b.maxEl) > 5) return b.maxEl - a.maxEl
-  return a.start - b.start
+  const step = (m) => (m == null ? 99 : Math.round(m * 2) / 2)
+  return step(a.magnitude) - step(b.magnitude) || Math.round(b.maxEl) - Math.round(a.maxEl) || a.start - b.start
 }

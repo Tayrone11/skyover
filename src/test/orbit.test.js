@@ -140,3 +140,12 @@ describe('docked craft', () => {
     expect(merged[0].docked).toEqual(['CSS (WENTIAN)', 'TIANZHOU-10'])
   })
 })
+
+describe('pass ranking', () => {
+  it('is a consistent order (brightness steps, then height)', () => {
+    const mk = (magnitude, maxEl, start = 0) => ({ magnitude, maxEl, start })
+    const list = [mk(1.7, 85), mk(1.4, 78), mk(1.9, 86), mk(-3.5, 74), mk(null, 89), mk(1.5, 73)]
+    const sorted = [...list].sort(rankPasses)
+    expect(sorted.map((p) => p.magnitude)).toEqual([-3.5, 1.7, 1.4, 1.5, 1.9, null]) // 1.4–1.7 share a half-magnitude step, so height decides
+  })
+})
