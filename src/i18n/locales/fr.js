@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Repères',
     'header.install': 'Installer',
     'header.language': 'Langue',
+    'wx.stale': 'service météo injoignable, prévision précédente affichée',
     'best.instead': 'À la place : {sat} à {time} ({when})',
     'alert.arm': 'Me rappeler',
     'alert.armed': 'Rappel activé',

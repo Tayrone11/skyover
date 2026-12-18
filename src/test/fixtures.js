@@ -8,3 +8,14 @@ CSS (TIANHE)
 `
 export const EPOCH = new Date('2026-12-17T05:00:00Z')
 export const YEREVAN = { lat: 40.1872, lon: 44.5152, elevation: 1000 }
+
+/** localStorage stand-in. Like the real one, stored keys show up in Object.keys(). */
+export function memoryStorage() {
+  const proto = {
+    getItem(k) { return Object.prototype.hasOwnProperty.call(this, k) ? this[k] : null },
+    setItem(k, v) { this[k] = String(v) },
+    removeItem(k) { delete this[k] },
+    clear() { for (const k of Object.keys(this)) delete this[k] },
+  }
+  return Object.create(proto)
+}

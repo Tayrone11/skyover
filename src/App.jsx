@@ -285,6 +285,7 @@ export default function App() {
       <footer className="pb-4 pt-2 text-center text-xs text-slate-600">
         {t('footer.data')}{tle.source ? ` (${t('footer.age', { src: t(`src.${tle.source}`), n: dataAge ?? 0 })})` : ''} · {t('footer.weather')}
         {conditions.status === 'error' && <span className="text-amber-400/80"> · {t(conditions.error)}</span>}
+        {conditions.status === 'ready' && conditions.data.stale && <span className="text-amber-400/80"> · {t('wx.stale')}</span>}
         {' '}· {t('footer.free')}
         {' '}· <button onClick={() => setAboutOpen(true)} className="underline hover:text-slate-400">{t('about.open')}</button>
       </footer>

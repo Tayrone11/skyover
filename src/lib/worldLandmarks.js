@@ -1,4 +1,5 @@
 import { bearingDistance } from './format.js'
+import { fetchRetry } from './net.js'
 
 /**
  * Worldwide landmarks from Wikidata (free, no key, CORS-enabled).
@@ -88,7 +89,7 @@ export async function fetchWorldLandmarks({ lat, lon }, lang, signal) {
   const url = `${ENDPOINT}?format=json&query=${encodeURIComponent(query(rlat, rlon, lang))}`
   let res
   try {
-    res = await fetch(url, { signal, headers: { Accept: 'application/sparql-results+json' } })
+    res = await fetchRetry(url, { signal, timeoutMs: 35000, retries: 1, baseDelayMs: 1500, init: { headers: { Accept: 'application/sparql-results+json' } } })
   } catch (e) {
     if (signal?.aborted) throw e
     throw new Error('Wikidata unreachable')

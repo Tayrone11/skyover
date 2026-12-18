@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Orientierungspunkte',
     'header.install': 'Installieren',
     'header.language': 'Sprache',
+    'wx.stale': 'Wetterdienst nicht erreichbar, frühere Vorhersage wird gezeigt',
     'best.instead': 'Stattdessen: {sat} um {time} ({when})',
     'alert.arm': 'Erinnern',
     'alert.armed': 'Erinnerung an',

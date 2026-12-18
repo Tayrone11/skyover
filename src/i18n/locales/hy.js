@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Ուղենիշներ',
     'header.install': 'Տեղադրել',
     'header.language': 'Լեզու',
+    'wx.stale': 'եղանակի ծառայությունն անհասանելի է, ցուցադրվում է ավելի վաղ կանխատեսումը',
     'best.instead': 'Փոխարենը՝ {sat}, {time} ({when})',
     'alert.arm': 'Հիշեցնել',
     'alert.armed': 'Հիշեցումը միացված է',

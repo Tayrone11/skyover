@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Landmarks',
     'header.install': 'Install app',
     'header.language': 'Language',
+    'wx.stale': 'weather service unreachable, showing an earlier forecast',
     'best.instead': 'Instead: {sat} at {time} ({when})',
     'alert.arm': 'Remind me',
     'alert.armed': 'Reminder on',

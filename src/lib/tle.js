@@ -1,4 +1,5 @@
 import { twoline2satrec } from 'satellite.js'
+import { fetchRetry } from './net.js'
 
 export const GROUPS = [
   { id: 'stations', label: 'Space stations (ISS, Tiangong)' },
@@ -117,7 +118,8 @@ function looksLikeTle(text) {
 }
 
 async function fetchText(url, signal) {
-  const res = await fetch(url, { signal })
+  // One retry per source: the next source (a proxy) is the real fallback.
+  const res = await fetchRetry(url, { signal, timeoutMs: 15000, retries: 1 })
   // CelesTrak answers an unknown search with HTTP 404 and this exact message.
   if (res.status === 404) {
     const body = await res.text().catch(() => '')

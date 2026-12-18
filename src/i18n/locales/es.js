@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Referencias',
     'header.install': 'Instalar',
     'header.language': 'Idioma',
+    'wx.stale': 'servicio del tiempo no disponible, se muestra un pronóstico anterior',
     'best.instead': 'En su lugar: {sat} a las {time} ({when})',
     'alert.arm': 'Recordarme',
     'alert.armed': 'Recordatorio activado',

@@ -7,6 +7,7 @@ export default {
     'header.landmarks': '目印',
     'header.install': 'インストール',
     'header.language': '言語',
+    'wx.stale': '天気サービスに接続できないため、以前の予報を表示しています',
     'best.instead': '代わりに：{sat} {time}（{when}）',
     'alert.arm': '通知する',
     'alert.armed': '通知オン',

@@ -2,12 +2,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { parseTle, loadGroup } from '../lib/tle.js'
 import { skyScore, conditionsAt } from '../lib/weather.js'
 import { pickBestPass } from '../lib/bestPass.js'
-import { ISS_TLE } from './fixtures.js'
+import { ISS_TLE, memoryStorage } from './fixtures.js'
 
-function memoryStorage() {
-  const m = new Map()
-  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }
-}
 
 describe('parseTle', () => {
   it('parses valid sets and skips junk', () => {

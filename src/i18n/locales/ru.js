@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Ориентиры',
     'header.install': 'Установить',
     'header.language': 'Язык',
+    'wx.stale': 'сервис погоды недоступен, показан более ранний прогноз',
     'best.instead': 'Вместо этого: {sat} в {time} ({when})',
     'alert.arm': 'Напомнить',
     'alert.armed': 'Напоминание включено',
