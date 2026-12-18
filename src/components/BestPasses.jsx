@@ -39,6 +39,9 @@ export default function BestPasses({ scan, groupName, now, timeZone, conditions,
                   className={`w-full px-3 py-2 text-left transition-colors ${active ? 'bg-cyan-500/10' : 'hover:bg-slate-800/60'}`}>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="min-w-0 max-w-[11rem] truncate text-sm font-medium">{p.name}</span>
+                    {p.docked.length > 0 && (
+                      <span title={p.docked.join(', ')} className="text-xs text-slate-500">{t('scan.docked', { n: p.docked.length })}</span>
+                    )}
                     <span className="text-xs text-slate-400">{day(new Date(p.start), timeZone)}</span>
                     <span className="text-sm font-semibold tabular-nums">{time(new Date(p.start), timeZone)}</span>
                     <span className={`text-xs ${inProgress ? 'text-emerald-300' : 'text-slate-500'}`}>{inProgress ? t('pass.now') : countdown(p.start - now)}</span>

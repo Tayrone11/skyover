@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Ուղենիշներ',
     'header.install': 'Տեղադրել',
     'header.language': 'Լեզու',
+    'scan.docked': '+{n} միացված',
     'body.moon': 'Լուսին',
     'body.mercury': 'Փայլածու',
     'body.venus': 'Արուսյակ',

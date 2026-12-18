@@ -124,3 +124,19 @@ describe('group scan', () => {
     expect(scanVisiblePasses(bad, YEREVAN, { start: EPOCH.getTime(), hours: 24 }).length).toBe(results.length)
   })
 })
+
+import { mergeDocked } from '../lib/scan.js'
+
+describe('docked craft', () => {
+  it('folds identical passes of docked modules into one row', () => {
+    const base = { start: 1000000, end: 1300000, maxEl: 74, startAz: 270, endAz: 45 }
+    const merged = mergeDocked([
+      { ...base, name: 'CSS (TIANHE)', magnitude: -3.5 },
+      { ...base, name: 'CSS (WENTIAN)', start: base.start + 2000 },
+      { ...base, name: 'TIANZHOU-10', maxEl: 73.5 },
+      { ...base, name: 'OTHER', start: base.start + 600000 },
+    ])
+    expect(merged.map((m) => m.name)).toEqual(['CSS (TIANHE)', 'OTHER'])
+    expect(merged[0].docked).toEqual(['CSS (WENTIAN)', 'TIANZHOU-10'])
+  })
+})

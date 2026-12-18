@@ -42,8 +42,26 @@ export function scanVisiblePasses(entries, observer, { start, hours = 24, group,
       })
     }
   }
-  return out.sort(rankPasses)
+  return mergeDocked(out.sort(rankPasses))
 }
+
+/**
+ * Modules and visiting craft docked to a station (Wentian, Mengtian, Soyuz, Dragon…) have their
+ * own catalog entries but fly as one object. Fold passes that match in time and path into the
+ * best-ranked one, keeping the other names.
+ */
+export function mergeDocked(ranked) {
+  const kept = []
+  for (const p of ranked) {
+    const twin = kept.find((k) => Math.abs(k.start - p.start) < 60000 && Math.abs(k.end - p.end) < 60000
+      && Math.abs(k.maxEl - p.maxEl) < 2 && angleDiff(k.startAz, p.startAz) < 3)
+    if (twin) twin.docked.push(p.name)
+    else kept.push({ ...p, docked: [] })
+  }
+  return kept
+}
+
+const angleDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180)
 
 /** Known-bright first (lower magnitude), then higher in the sky, then sooner. */
 export function rankPasses(a, b) {

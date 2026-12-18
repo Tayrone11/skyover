@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Ориентиры',
     'header.install': 'Установить',
     'header.language': 'Язык',
+    'scan.docked': '+{n} пристык.',
     'body.moon': 'Луна',
     'body.mercury': 'Меркурий',
     'body.venus': 'Венера',

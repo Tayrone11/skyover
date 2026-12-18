@@ -7,6 +7,7 @@ export default {
     'header.landmarks': '目印',
     'header.install': 'インストール',
     'header.language': '言語',
+    'scan.docked': '+{n}機ドッキング中',
     'body.moon': '月',
     'body.mercury': '水星',
     'body.venus': '金星',

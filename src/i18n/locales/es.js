@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Referencias',
     'header.install': 'Instalar',
     'header.language': 'Idioma',
+    'scan.docked': '+{n} acoplados',
     'body.moon': 'Luna',
     'body.mercury': 'Mercurio',
     'body.venus': 'Venus',

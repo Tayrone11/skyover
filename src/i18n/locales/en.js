@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Landmarks',
     'header.install': 'Install app',
     'header.language': 'Language',
+    'scan.docked': '+{n} docked',
     'body.moon': 'Moon',
     'body.mercury': 'Mercury',
     'body.venus': 'Venus',

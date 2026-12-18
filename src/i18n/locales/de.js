@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Orientierungspunkte',
     'header.install': 'Installieren',
     'header.language': 'Sprache',
+    'scan.docked': '+{n} angedockt',
     'body.moon': 'Mond',
     'body.mercury': 'Merkur',
     'body.venus': 'Venus',

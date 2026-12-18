@@ -7,6 +7,7 @@ export default {
     'header.landmarks': 'Repères',
     'header.install': 'Installer',
     'header.language': 'Langue',
+    'scan.docked': '+{n} amarrés',
     'body.moon': 'Lune',
     'body.mercury': 'Mercure',
     'body.venus': 'Vénus',
