@@ -151,3 +151,28 @@ describe('share links', () => {
     expect(parseShareParams('')).toEqual({})
   })
 })
+
+import * as Astronomy from 'astronomy-engine'
+import { horizontal, PLANETS } from '../lib/planets.js'
+
+describe('Moon and planet positions', () => {
+  // Reference: astronomy-engine (full VSOP87/ELP ephemeris), used only in tests.
+  const obs = { lat: 40.1872, lon: 44.5152 }
+  const ref = new Astronomy.Observer(obs.lat, obs.lon, 1000)
+  const dates = ['2026-12-17T18:00:00Z', '2027-03-01T02:00:00Z', '2027-08-15T20:30:00Z', '2028-01-10T15:00:00Z'].map((s) => new Date(s))
+  const sep = (a, b) => {
+    const r = Math.PI / 180
+    const c = Math.sin(a.el * r) * Math.sin(b.el * r) + Math.cos(a.el * r) * Math.cos(b.el * r) * Math.cos((a.az - b.az) * r)
+    return Math.acos(Math.min(1, c)) / r
+  }
+  for (const body of ['moon', ...PLANETS]) {
+    it(`${body} is within half a degree of a full ephemeris`, () => {
+      for (const date of dates) {
+        const eq = Astronomy.Equator(body[0].toUpperCase() + body.slice(1), date, ref, true, true)
+        const hor = Astronomy.Horizon(date, ref, eq.ra, eq.dec)
+        const mine = horizontal(body, date, obs)
+        expect(sep(mine, { az: hor.azimuth, el: hor.altitude })).toBeLessThan(0.5)
+      }
+    })
+  }
+})

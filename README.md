@@ -32,7 +32,8 @@ which most people can't turn into a direction in the real world. SkyOver answers
   (tested in Paris, Tokyo and Toronto: Eiffel Tower, Mount Fuji, CN Tower…).
 - **Sky Score** (Clear / Partly Cloudy / Obscured) from Open-Meteo's hourly low/mid/high cloud and visibility forecast.
 - **Brightness** estimate (magnitude) for each visible pass.
-- **Sky dome**: a radar-style view of the sky with the pass arc, its visible part, start/peak/end times, and landmark ticks on the horizon.
+- **Sky dome**: a radar-style view of the sky with the pass arc, its visible part, start/peak/end times, the Moon and bright planets (checked against a full ephemeris to within 0.5°), and landmark ticks on the horizon.
+- **Best passes in the next 24 hours** across every satellite in the group, computed in a Web Worker and ranked by brightness.
 - **Tonight strip**: sunset, the dark-sky window, sunrise and the Moon's phase for your location.
 - **Day/night map** with the satellite's visibility circle (where on Earth it is above the horizon right now).
 - **Share links** that open the same place and satellite (rounded to ~1 km, and a GPS fix is never named).

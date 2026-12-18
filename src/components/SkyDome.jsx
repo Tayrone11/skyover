@@ -12,7 +12,41 @@ function project(az, el, clamp = true) {
   return [C + r * Math.sin(a), C - r * Math.cos(a)]
 }
 
-export default function SkyDome({ state, pass, landmarks = [], landmarkMode, timeZone, satName }) {
+const BODY_STYLE = {
+  moon: { r: 6, fill: '#e2e8f0' },
+  venus: { r: 3.5, fill: '#fefce8' },
+  jupiter: { r: 3, fill: '#fde68a' },
+  saturn: { r: 2.5, fill: '#fcd34d' },
+  mars: { r: 2.5, fill: '#f87171' },
+  mercury: { r: 2, fill: '#cbd5e1' },
+}
+
+/** Place each body's name beside its dot, on whichever side does not cover another body or name. */
+function layoutBodyLabels(bodies, nameOf) {
+  const boxes = []
+  const hits = (bx) => boxes.some((o) => bx.x1 < o.x2 && bx.x2 > o.x1 && bx.y1 < o.y2 && bx.y2 > o.y1)
+  const items = bodies.map((b) => {
+    const [x, y] = project(b.az, b.el)
+    const st = BODY_STYLE[b.id]
+    boxes.push({ x1: x - st.r, x2: x + st.r, y1: y - st.r, y2: y + st.r })
+    return { ...b, ...st, x, y, label: nameOf(b.id) }
+  })
+  return items.map((b) => {
+    const w = b.label.length * 5.2 + 2
+    const g = b.r + 3
+    const options = [
+      { lx: b.x + g, ly: b.y, anchor: 'start', box: { x1: b.x + g, x2: b.x + g + w, y1: b.y - 5, y2: b.y + 5 } },
+      { lx: b.x - g, ly: b.y, anchor: 'end', box: { x1: b.x - g - w, x2: b.x - g, y1: b.y - 5, y2: b.y + 5 } },
+      { lx: b.x, ly: b.y - g - 4, anchor: 'middle', box: { x1: b.x - w / 2, x2: b.x + w / 2, y1: b.y - g - 9, y2: b.y - g + 1 } },
+      { lx: b.x, ly: b.y + g + 4, anchor: 'middle', box: { x1: b.x - w / 2, x2: b.x + w / 2, y1: b.y + g - 1, y2: b.y + g + 9 } },
+    ]
+    const pick = options.find((o) => !hits(o.box)) ?? options[0]
+    boxes.push(pick.box)
+    return { ...b, ...pick }
+  })
+}
+
+export default function SkyDome({ state, pass, landmarks = [], landmarkMode, timeZone, satName, bodies = [] }) {
   const { t, time, lmName } = useI18n()
   const reduceMotion = useReducedMotion()
   const above = state && state.el > 0
@@ -30,6 +64,7 @@ export default function SkyDome({ state, pass, landmarks = [], landmarkMode, tim
       ]
         .map((m) => ({ ...m, t: new Date(m.t) }))
     : []
+  const bodyLabels = layoutBodyLabels(bodies, (id) => t(`body.${id}`))
   // Only label points whose labels would not collide (short visible arcs put them close together).
   const placed = []
   for (const m of [marks[0], marks[2], marks[1]].filter(Boolean)) {
@@ -64,6 +99,15 @@ export default function SkyDome({ state, pass, landmarks = [], landmarkMode, tim
             <text key={k} x={x} y={y} fontSize="12" fontWeight="600" fill={k === 'N' ? '#fbbf24' : '#94a3b8'} textAnchor="middle" dominantBaseline="middle">{l}</text>
           )
         })}
+
+        {bodyLabels.map((b) => (
+          <g key={b.id} opacity="0.9">
+            <circle cx={b.x} cy={b.y} r={b.r} fill={b.fill} />
+            <text x={b.lx} y={b.ly} fontSize="9" fill="#94a3b8" textAnchor={b.anchor} dominantBaseline="middle"
+              stroke="#05070d" strokeWidth="3" paintOrder="stroke">{b.label}</text>
+            <title>{`${b.label} · ${Math.round(b.az)}° · ${Math.round(b.el)}°`}</title>
+          </g>
+        ))}
 
         {landmarkMode && landmarks.map((lm) => {
           const [x1, y1] = project(lm.bearing, 0)

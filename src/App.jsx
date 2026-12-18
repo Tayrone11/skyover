@@ -15,7 +15,8 @@ import LandmarkHelper from './components/LandmarkHelper.jsx'
 import SatelliteInfo, { SatellitePicker } from './components/SatelliteInfo.jsx'
 import { GROUPS, parseSearchGroup } from './lib/tle.js'
 import { useNow, useTleGroup, useConditions, useOnline, useGroupScan } from './lib/hooks.js'
-import { satState, toGeodetic, predictPasses } from './lib/orbit.js'
+import { satState, toGeodetic, predictPasses, sunElevation } from './lib/orbit.js'
+import { visibleBodies } from './lib/planets.js'
 import { standardMagnitude } from './lib/brightness.js'
 import { useInstallPrompt } from './lib/install.js'
 import { useI18n } from './i18n/core.js'
@@ -78,6 +79,12 @@ export default function App() {
 
   const observerGd = useMemo(() => toGeodetic(location), [location])
   const state = useMemo(() => (sat ? satState(sat.satrec, now, observerGd) : null), [sat, now, observerGd])
+  // Moon and bright planets on the dome help people find their bearings; they move slowly, so once a minute is enough.
+  const minuteTick = Math.floor(now.getTime() / 60000)
+  const bodies = useMemo(() => {
+    const at = new Date(minuteTick * 60000)
+    return visibleBodies(at, location, sunElevation(at, observerGd))
+  }, [minuteTick, location, observerGd])
 
   // Recompute passes every 10 minutes (and on satellite/location change).
   const passTick = Math.floor(now.getTime() / 600000)
@@ -217,7 +224,7 @@ export default function App() {
               <h2 className="text-sm font-semibold">{t('dome.title')}</h2>
               <span className="flex items-center gap-1 text-xs text-slate-400">{t('dome.now')} <ConditionsBadge conditions={conditions} date={now} /></span>
             </div>
-            <SkyDome state={state} pass={domePass} landmarks={landmarks} landmarkMode={landmarkMode} timeZone={timeZone} satName={sat?.name} />
+            <SkyDome state={state} pass={domePass} landmarks={landmarks} landmarkMode={landmarkMode} timeZone={timeZone} satName={sat?.name} bodies={bodies} />
           </section>
           <LandmarkHelper source={landmarkSource} landmarks={landmarks} landmarkMode={landmarkMode} state={state} satName={sat?.name} />
         </div>
