@@ -7,10 +7,12 @@ import { fetchRetry } from './net.js'
  * Two groups, ranked by how many Wikipedia language editions cover them (sitelinks),
  * which is a good proxy for "a local would know this":
  *  - mountains and volcanoes within 120 km (visible from far away), and
- *  - towers, skyscrapers, monuments, churches, castles, stadiums, bridges, etc. within 15 km.
+ *  - towers, skyscrapers, monuments, churches, castles, stadiums, bridges, etc. within 15 km, and
+ *  - towns and cities within 40 km, used only to fill gaps (in the countryside they are often
+ *    the only references people know: "toward Ashtarak").
  */
 const ENDPOINT = 'https://query.wikidata.org/sparql'
-const CACHE_PREFIX = 'skyover:lm:'
+const CACHE_PREFIX = 'skyover:lm2:' // v2: includes towns
 const CACHE_TTL_MS = 30 * 24 * 3600 * 1000
 
 const PEAK_TYPES = ['Q8502', 'Q8072', 'Q169358', 'Q212057'] // mountain, volcano, stratovolcano, shield volcano
@@ -21,7 +23,7 @@ const NEAR_TYPES = [
   'Q1081138', 'Q570116', 'Q842402', 'Q207694', 'Q22698', 'Q174782', 'Q16917', 'Q108325', 'Q1370598',
 ]
 
-function query(lat, lon, lang) {
+export function query(lat, lon, lang) {
   const center = `"Point(${lon} ${lat})"^^geo:wktLiteral`
   const values = (ids) => ids.map((q) => `wd:${q}`).join(' ')
   return `SELECT ?item ?label ?enLabel ?coord ?links ?peak WHERE {
@@ -33,6 +35,23 @@ function query(lat, lon, lang) {
   OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label) = "${lang}") }
   OPTIONAL { ?item rdfs:label ?enLabel FILTER(lang(?enLabel) = "en") }
 } ORDER BY DESC(?links) LIMIT 80`
+}
+
+/**
+ * Towns and cities (population 5,000+) within 30 km. Asked only when the main query finds few
+ * sights, because walking the settlement class tree is slow where there are many towns.
+ */
+export function townQuery(lat, lon, lang) {
+  const center = `"Point(${lon} ${lat})"^^geo:wktLiteral`
+  return `SELECT DISTINCT ?item ?label ?enLabel ?coord ?links ?town WHERE {
+  SERVICE wikibase:around { ?item wdt:P625 ?coord . bd:serviceParam wikibase:center ${center} . bd:serviceParam wikibase:radius "30" . }
+  ?item wikibase:sitelinks ?links . FILTER(?links >= 15)
+  FILTER EXISTS { ?item wdt:P1082 ?pop . FILTER(?pop >= 5000) }
+  FILTER EXISTS { ?item wdt:P31/wdt:P279* wd:Q486972 }
+  BIND(1 AS ?town)
+  OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label) = "${lang}") }
+  OPTIONAL { ?item rdfs:label ?enLabel FILTER(lang(?enLabel) = "en") }
+} ORDER BY DESC(?links) LIMIT 30`
 }
 
 const parsePoint = (wkt) => {
@@ -48,7 +67,7 @@ export function parseRows(rows) {
     const pt = parsePoint(b.coord.value)
     const name = b.label?.value || b.enLabel?.value
     if (!pt || !name || byId.has(id)) continue
-    byId.set(id, { id, name, lat: pt.lat, lon: pt.lon, links: Number(b.links.value), kind: b.peak ? 'mountain' : 'landmark' })
+    byId.set(id, { id, name, lat: pt.lat, lon: pt.lon, links: Number(b.links.value), kind: b.peak ? 'mountain' : b.town ? 'town' : 'landmark' })
   }
   return [...byId.values()]
 }
@@ -57,20 +76,24 @@ export function parseRows(rows) {
  * Keep the landmarks that make good direction references from this spot:
  * not too close, no near-duplicates, spread around the horizon, best-known first.
  */
-export function selectLandmarks(list, observer, { max = 14, minDistanceKm = 0.4, minSeparationDeg = 6 } = {}) {
+export function selectLandmarks(list, observer, { max = 14, minDistanceKm = 0.4, minSeparationDeg = 6, minUseful = 6 } = {}) {
+  const minKm = (lm) => (lm.kind === 'mountain' || lm.kind === 'town' ? 3 : minDistanceKm)
   const withGeo = list
     .map((lm) => ({ ...lm, ...bearingDistance(observer, lm) }))
-    .filter((lm) => lm.distanceKm >= (lm.kind === 'mountain' ? 3 : minDistanceKm))
+    .filter((lm) => lm.distanceKm >= minKm(lm))
     .sort((a, b) => b.links - a.links)
   const chosen = []
-  for (const lm of withGeo) {
+  const add = (lm) => {
     const tooClose = chosen.some((c) => {
       const sep = Math.abs(((lm.bearing - c.bearing + 540) % 360) - 180)
       return sep < minSeparationDeg || bearingDistance(c, lm).distanceKm < 0.3
     })
     if (!tooClose) chosen.push(lm)
-    if (chosen.length >= max) break
   }
+  // Sights and mountains first; towns only fill in where there are few of those.
+  for (const lm of withGeo) if (lm.kind !== 'town' && chosen.length < max) add(lm)
+  const townLimit = Math.min(max, Math.max(minUseful, chosen.length + 2))
+  for (const lm of withGeo) if (lm.kind === 'town' && chosen.length < townLimit) add(lm)
   return chosen
 }
 
@@ -96,7 +119,21 @@ export async function fetchWorldLandmarks({ lat, lon }, lang, signal) {
   }
   if (!res.ok) throw new Error(`Wikidata HTTP ${res.status}`)
   const data = await res.json()
-  const list = parseRows(data.results?.bindings ?? [])
+  let list = parseRows(data.results?.bindings ?? [])
+  // Few sights here (countryside): add nearby towns as references. Optional, so failures are ignored.
+  if (selectLandmarks(list, { lat: rlat, lon: rlon }).length < 6) {
+    try {
+      const tr = await fetchRetry(`${ENDPOINT}?format=json&query=${encodeURIComponent(townQuery(rlat, rlon, lang))}`,
+        { signal, timeoutMs: 25000, retries: 0, init: { headers: { Accept: 'application/sparql-results+json' } } })
+      if (tr.ok) {
+        const towns = parseRows((await tr.json()).results?.bindings ?? [])
+        const seen = new Set(list.map((l) => l.id))
+        list = [...list, ...towns.filter((t) => !seen.has(t.id))]
+      }
+    } catch (e) {
+      if (signal?.aborted) throw e
+    }
+  }
   try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), list })) } catch { /* quota: skip cache */ }
   return list
 }

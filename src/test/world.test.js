@@ -38,3 +38,33 @@ describe('Wikidata landmarks', () => {
     expect(chosen).not.toContain('Next door')
   })
 })
+
+describe('towns as fallback landmarks', () => {
+  const at = { lat: 40.3, lon: 44.36 } // countryside north-west of Yerevan
+  const row = (id, name, lat, lon, links, extra = {}) => ({
+    item: { value: `http://www.wikidata.org/entity/${id}` }, label: { value: name }, coord: { value: `Point(${lon} ${lat})` }, links: { value: String(links) }, ...extra,
+  })
+  const town = { town: { value: '1' } }
+  const rows = [
+    row('Q1', 'Ashtarak', 40.299, 44.362, 60, town), // the town you are in: too close to be a reference
+    row('Q2', 'Yerevan', 40.18, 44.51, 300, town),
+    row('Q3', 'Vagharshapat', 40.17, 44.29, 80, town),
+    row('Q4', 'Aparan', 40.59, 44.36, 40, town),
+    row('Q5', 'Saghmosavank', 40.38, 44.4, 20),
+    row('Q6', 'Talin', 40.39, 43.87, 30, town),
+    row('Q7', 'Byurakan', 40.34, 44.27, 25, town),
+  ]
+  it('marks towns and uses them to fill gaps', () => {
+    const list = parseRows(rows)
+    expect(list.find((l) => l.name === 'Aparan').kind).toBe('town')
+    const chosen = selectLandmarks(list, at)
+    expect(chosen[0].name).toBe('Saghmosavank') // sights first
+    expect(chosen.map((l) => l.name)).toContain('Yerevan')
+    expect(chosen.map((l) => l.name)).not.toContain('Ashtarak')
+  })
+  it('adds only a couple of towns where sights are plentiful', () => {
+    const sights = Array.from({ length: 10 }, (_, i) => row(`S${i}`, `Sight ${i}`, at.lat + 0.05 * Math.cos(i * 0.6), at.lon + 0.05 * Math.sin(i * 0.6), 50))
+    const chosen = selectLandmarks(parseRows([...sights, ...rows]), at)
+    expect(chosen.filter((l) => l.kind === 'town').length).toBeLessThanOrEqual(2)
+  })
+})
