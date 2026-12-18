@@ -1,0 +1,103 @@
+// End-to-end smoke test: serves the production build, loads it in headless Chrome with
+// every outside service answered from fixtures, and fails on any console error, page error,
+// missing core UI or untranslated key, in every language.
+//
+//   npm run build && npm run smoke        (CHROME_PATH=/path/to/chrome to override)
+import fs from 'node:fs'
+import { preview } from 'vite'
+import puppeteer from 'puppeteer-core'
+
+const FAKE_NOW = Date.parse('2026-12-17T15:30:00Z') // fixture TLE epoch is 2026-12-17
+const tle = fs.readFileSync(new URL('./fixtures/tle.txt', import.meta.url), 'utf8')
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64')
+const hour0 = Math.floor(FAKE_NOW / 3600000) * 3600
+const hours = [...Array(72)].map((_, i) => hour0 - 12 * 3600 + i * 3600)
+const meteo = {
+  timezone: 'Asia/Yerevan',
+  hourly: { time: hours, cloud_cover: hours.map(() => 10), cloud_cover_low: hours.map(() => 0), cloud_cover_mid: hours.map(() => 5), cloud_cover_high: hours.map(() => 10), visibility: hours.map(() => 30000) },
+}
+const LANGS = ['en', 'hy', 'ru', 'fr', 'es', 'de', 'ja']
+const RAW_KEY = /\b(tonight|pass|dome|look|loc|sat|header|tle|wx|share|find|about|moon|group|map|footer|dir|cal|mag|src)\.[a-zA-Z_]{2,}\b/
+
+const chrome = process.env.CHROME_PATH
+  ?? ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p))
+if (!chrome) throw new Error('No Chrome found; set CHROME_PATH')
+
+const server = await preview({ preview: { port: 4317, strictPort: false }, logLevel: 'warn' })
+const base = server.resolvedUrls.local[0]
+const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox'] })
+const failures = []
+
+async function openPage(lang, query = '') {
+  const page = await browser.newPage()
+  const problems = []
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warn') problems.push(`${m.type()}: ${m.text()}`) })
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
+  await page.setRequestInterception(true)
+  page.on('request', (r) => {
+    const u = r.url()
+    const cors = { 'Access-Control-Allow-Origin': '*' }
+    if (u.startsWith(base)) return r.continue()
+    if (u.includes('gp.php')) return r.respond({ status: 200, contentType: 'text/plain', headers: cors, body: tle })
+    if (u.includes('api.open-meteo.com')) return r.respond({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(meteo) })
+    if (u.includes('arcgisonline')) return r.respond({ status: 200, contentType: 'image/png', headers: cors, body: png })
+    if (u.includes('query.wikidata.org')) return r.respond({ status: 200, contentType: 'application/json', headers: cors, body: '{"results":{"bindings":[]}}' })
+    problems.push(`unexpected request: ${u}`)
+    return r.respond({ status: 204, headers: cors, body: '' })
+  })
+  await page.evaluateOnNewDocument((l, fake) => {
+    localStorage.setItem('skyover:lang', l)
+    const offset = fake - Date.now()
+    const RealDate = Date
+    globalThis.Date = class extends RealDate {
+      constructor(...a) { if (a.length === 0) super(RealDate.now() + offset); else super(...a) }
+      static now() { return RealDate.now() + offset }
+    }
+  }, lang, FAKE_NOW)
+  await page.setViewport({ width: 390, height: 844 })
+  await page.goto(base + query, { waitUntil: 'networkidle0' })
+  await new Promise((r) => setTimeout(r, 1500))
+  return { page, problems }
+}
+
+function check(name, cond, detail = '') {
+  console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`)
+  if (!cond) failures.push(name)
+}
+
+try {
+  for (const lang of LANGS) {
+    const { page, problems } = await openPage(lang)
+    const info = await page.evaluate(() => ({
+      text: document.body.innerText,
+      htmlLang: document.documentElement.lang,
+      dome: !!document.querySelector('svg[role=img]'),
+      map: !!document.querySelector('.leaflet-container'),
+      passes: document.querySelectorAll('ul.divide-y > li').length,
+    }))
+    check(`[${lang}] html lang set`, info.htmlLang.startsWith(lang), info.htmlLang)
+    check(`[${lang}] satellite loaded`, info.text.includes('ISS (ZARYA)'))
+    check(`[${lang}] sky dome and map render`, info.dome && info.map)
+    check(`[${lang}] passes listed`, info.passes > 0, `${info.passes} passes`)
+    const raw = info.text.match(RAW_KEY)
+    check(`[${lang}] no untranslated keys`, !raw, raw?.[0])
+    check(`[${lang}] no console errors`, problems.length === 0, problems.slice(0, 3).join(' | '))
+    await page.close()
+  }
+
+  const { page, problems } = await openPage('en', '?lat=48.86&lon=2.35&place=Paris%2C+France&sat=48274')
+  const shared = await page.evaluate(() => ({ text: document.body.innerText, search: location.search }))
+  check('share link opens the shared place', shared.text.includes('Paris, France'))
+  check('share link selects the shared satellite', shared.text.includes('CSS (TIANHE)'))
+  check('share params are cleared from the address bar', shared.search === '', shared.search)
+  check('share link: no console errors', problems.length === 0, problems.slice(0, 3).join(' | '))
+} finally {
+  await browser.close()
+  await new Promise((r) => server.httpServer.close(r))
+}
+
+if (failures.length) {
+  console.error(`\n${failures.length} smoke check(s) failed`)
+  process.exit(1)
+}
+console.log('\nAll smoke checks passed')

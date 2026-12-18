@@ -23,6 +23,7 @@ which most people can't turn into a direction in the real world. SkyOver answers
 ## Features
 
 - **Live tracking** of space stations, the brightest satellites, weather satellites and Starlink (CelesTrak data),
+  or **any satellite** by name or NORAD catalog number,
   with position, altitude, speed, and a 45-minute-back / 90-minute-ahead ground track on a dark map.
 - **Visible-pass prediction** for the next 48 hours: only passes above 15° where *you* are in darkness
   (Sun below −6°) while the satellite is still in sunlight. Every number describes the part you can actually see.
@@ -31,7 +32,10 @@ which most people can't turn into a direction in the real world. SkyOver answers
   (tested in Paris, Tokyo and Toronto: Eiffel Tower, Mount Fuji, CN Tower…).
 - **Sky Score** (Clear / Partly Cloudy / Obscured) from Open-Meteo's hourly low/mid/high cloud and visibility forecast.
 - **Brightness** estimate (magnitude) for each visible pass.
-- **Sky dome**: a radar-style view of the sky with the pass arc, its visible part, and landmark ticks on the horizon.
+- **Sky dome**: a radar-style view of the sky with the pass arc, its visible part, start/peak/end times, and landmark ticks on the horizon.
+- **Tonight strip**: sunset, the dark-sky window, sunrise and the Moon's phase for your location.
+- **Day/night map** with the satellite's visibility circle (where on Earth it is above the horizon right now).
+- **Share links** that open the same place and satellite (rounded to ~1 km, and a GPS fix is never named).
 - **Calendar reminders** (.ics file or Google Calendar) with a 10-minute alert.
 - **7 languages**: English, Armenian, Russian, French, Spanish, German and Japanese.
 - **Installable** on phones as an app, with an offline app shell.
@@ -53,10 +57,14 @@ and says so instead of breaking.
 
 ## Testing
 
-`npm test` runs 37+ automated tests (Vitest): horizon crossings are within seconds of a brute-force scan, peaks match a
+`npm test` runs 50+ automated tests (Vitest): horizon crossings are within seconds of a brute-force scan, peaks match a
 1-second scan, "visible" is never claimed in daylight or Earth's shadow, landmark bearings (e.g. Mount Ararat is SSW of
 Yerevan, ~57 km), cache and fallback behaviour, cloud scoring, brightness, calendar export, and that every language has
-every string. GitHub Actions runs them on every push before deploying.
+every string.
+
+`npm run smoke` serves the production build, opens it in headless Chrome in all 7 languages with every outside
+service answered from fixtures, and fails on any console error, missing core UI or untranslated text.
+GitHub Actions runs lint, tests, build and the smoke test on every push before deploying.
 
 ## Run it locally
 
@@ -65,6 +73,7 @@ npm install
 npm run dev     # http://localhost:5173
 npm test
 npm run build   # static site in dist/
+npm run smoke   # end-to-end check of dist/ (needs Chrome; set CHROME_PATH if it isn't found)
 ```
 
 ## Project structure
