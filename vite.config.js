@@ -12,10 +12,31 @@ const celestrakProxy = {
   },
 }
 
+// Content Security Policy for the production build: the app may only talk to the services it uses.
+// (Not applied in dev, where Vite injects inline scripts for hot reload.)
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https://server.arcgisonline.com",
+  "connect-src 'self' https://celestrak.org https://api.allorigins.win https://api.open-meteo.com https://geocoding-api.open-meteo.com https://query.wikidata.org",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join('; ')
+
+const cspPlugin = {
+  name: 'skyover-csp',
+  apply: 'build',
+  transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
+}
+
 export default defineConfig({
   // GitHub Pages serves the site from /skyover/. Override with BASE_PATH=/ for other hosts.
   base: process.env.BASE_PATH ?? (process.env.GITHUB_ACTIONS ? '/skyover/' : '/'),
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), cspPlugin],
   server: { proxy: celestrakProxy },
   preview: { proxy: celestrakProxy },
   // satellite.js 7 ships an optional WASM/pthreads build; its worker needs ES module output.
