@@ -50,3 +50,34 @@ describe('geo helpers', () => {
     expect(compass(145)).toBe('SE')
   })
 })
+
+import landmarkConfig from '../config/landmarks.json'
+
+describe('hand-picked Yerevan landmarks match Wikidata', () => {
+  // Reference coordinates (P625) fetched from Wikidata on 2026-12-18.
+  const WIKIDATA = {
+    'Mount Ararat': [39.701944, 44.298333],
+    'Cascade Complex': [40.191375, 44.515522],
+    'Mother Armenia Monument': [40.19525, 44.524817],
+    'Yerevan TV Tower': [40.171289, 44.536158],
+    'Republic Square': [40.177525, 44.512572],
+    'Karen Demirchyan Complex': [40.188056, 44.483333],
+    'Erebuni Fortress': [40.140647, 44.537949],
+    'Zvartnots Airport': [40.147222, 44.395833],
+    'Garni Temple': [40.11258, 44.7301],
+  }
+  const yerevan = landmarkConfig.cities.find((c) => c.id === 'yerevan')
+  for (const [name, [lat, lon]] of Object.entries(WIKIDATA)) {
+    it(`${name} is within 100 m of Wikidata`, () => {
+      const lm = yerevan.landmarks.find((l) => l.name === name)
+      expect(lm).toBeTruthy()
+      const r = Math.PI / 180
+      const km = 6371 * Math.hypot((lm.lon - lon) * r * Math.cos(lat * r), (lm.lat - lat) * r)
+      expect(km).toBeLessThan(0.1)
+    })
+  }
+  it('Mount Aragats uses its highest (north) summit', () => {
+    const lm = yerevan.landmarks.find((l) => l.name === 'Mount Aragats')
+    expect(lm.lat).toBeGreaterThan(40.525) // Wikidata's point is the massif centre, ~1.2 km south
+  })
+})
