@@ -4,6 +4,8 @@ import AboutDialog from './components/AboutDialog.jsx'
 import TonightStrip from './components/TonightStrip.jsx'
 import ShareButton from './components/ShareButton.jsx'
 import BestPasses from './components/BestPasses.jsx'
+import UpNow from './components/UpNow.jsx'
+import { upNow, UP_NOW_LIMIT } from './lib/upNow.js'
 import PassAlert from './components/PassAlert.jsx'
 import Guide from './components/Guide.jsx'
 import { enableNotifications, notify, nextVisiblePass } from './lib/alerts.js'
@@ -100,6 +102,9 @@ export default function App() {
 
   const observerGd = useMemo(() => toGeodetic(location), [location])
   const state = useMemo(() => (sat ? satState(sat.satrec, now, observerGd) : null), [sat, now, observerGd])
+  // Everything visible this minute; every 10 s is plenty (satellites move ~1° in that time).
+  const upTick = Math.floor(now.getTime() / 10000)
+  const up = useMemo(() => upNow(tle.sats, observerGd, new Date(upTick * 10000), group), [tle.sats, observerGd, upTick, group])
   // Moon and bright planets on the dome help people find their bearings; they move slowly, so once a minute is enough.
   const minuteTick = Math.floor(now.getTime() / 60000)
   const bodies = useMemo(() => {
@@ -291,6 +296,10 @@ export default function App() {
           <LandmarkHelper source={landmarkSource} landmarks={landmarks} landmarkMode={landmarkMode} state={state} satName={sat?.name} pointerTarget={pointerTarget} />
         </div>
         <div className="flex flex-col gap-3">
+          {tle.sats.length > 0 && (
+            <UpNow result={up} tooMany={tle.sats.length > UP_NOW_LIMIT} selectedId={sat?.id} landmarks={landmarks} landmarkMode={landmarkMode}
+              onPick={(id) => { selectSat(id); document.getElementById('sky-dome')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }} />
+          )}
           <PassList passes={passes} now={now} conditions={conditions} timeZone={timeZone}
             selectedId={domePass?.id} onSelect={setSelectedPassId}
             visibleOnly={visibleOnly} onToggleVisible={() => setVisibleOnly((v) => !v)}

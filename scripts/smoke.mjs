@@ -77,11 +77,13 @@ try {
       map: !!document.querySelector('.leaflet-container'),
       passes: document.querySelectorAll('ul.divide-y > li').length,
       best: document.querySelectorAll('#best-passes li').length,
+      upNow: !!document.querySelector('#up-now h2'),
     }))
     check(`[${lang}] html lang set`, info.htmlLang.startsWith(lang), info.htmlLang)
     check(`[${lang}] satellite loaded`, info.text.includes('ISS (ZARYA)'))
     check(`[${lang}] sky dome and map render`, info.dome && info.map)
     check(`[${lang}] passes listed`, info.passes > 0, `${info.passes} passes`)
+    check(`[${lang}] "up right now" section renders`, info.upNow)
     check(`[${lang}] group scan (web worker) lists best passes`, info.best > 0, `${info.best} rows`)
     const raw = info.text.match(RAW_KEY)
     check(`[${lang}] no untranslated keys`, !raw, raw?.[0])
