@@ -17,14 +17,30 @@ export default function SkyDome({ state, pass, landmarks = [], landmarkMode, tim
   const pathPts = pass?.path ?? []
   const arc = pathPts.map((p) => project(p.az, p.el).join(',')).join(' ')
   const visArc = pathPts.filter((p) => p.visible).map((p) => project(p.az, p.el).join(',')).join(' ')
-  const rise = pathPts[0]
-  const set = pathPts[pathPts.length - 1]
-  const peak = pass ? project(pass.maxAz, pass.maxEl) : null
+  const vis = pathPts.filter((p) => p.visible)
+  const span = vis.length ? vis : pathPts
+  const top = span.reduce((a, b) => (b.el > a.el ? b : a), span[0])
+  const marks = span.length
+    ? [
+        { key: 's', ...span[0], style: 'start' },
+        { key: 'p', ...top, style: 'peak' },
+        { key: 'e', ...span[span.length - 1], style: 'end' },
+      ]
+        .map((m) => ({ ...m, t: new Date(m.t) }))
+    : []
+  // Only label points whose labels would not collide (short visible arcs put them close together).
+  const placed = []
+  for (const m of [marks[0], marks[2], marks[1]].filter(Boolean)) {
+    const [x, y] = project(m.az, m.el)
+    const dx = C - x, dy = C - y, len = Math.hypot(dx, dy) || 1
+    const lx = x + (dx / len) * 16, ly = y + (dy / len) * 16
+    if (placed.every((q) => Math.abs(q.lx - lx) > 52 || Math.abs(q.ly - ly) > 14)) placed.push({ key: m.key, lx, ly })
+  }
 
   return (
     <figure className="flex flex-col items-center">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full max-w-[22rem]" role="img"
-        aria-label={above ? `${satName} at azimuth ${Math.round(state.az)}°, elevation ${Math.round(state.el)}°` : 'Sky dome'}>
+        aria-label={`${t('dome.title')}. ${satName ?? ''} ${above ? t('dome.above', { az: Math.round(state.az), el: Math.round(state.el) }) : t('dome.below')}`}>
         <defs>
           <radialGradient id="sky" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#0b1530" />
@@ -62,9 +78,16 @@ export default function SkyDome({ state, pass, landmarks = [], landmarkMode, tim
 
         {arc && <polyline points={arc} fill="none" stroke="#22d3ee" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 4" />}
         {visArc && <polyline points={visArc} fill="none" stroke="#22d3ee" strokeWidth="3" strokeLinecap="round" />}
-        {rise && (() => { const [x, y] = project(rise.az, rise.el); return <circle cx={x} cy={y} r="4" fill="#0f172a" stroke="#22d3ee" strokeWidth="2" /> })()}
-        {set && (() => { const [x, y] = project(set.az, set.el); return <circle cx={x} cy={y} r="3" fill="#22d3ee" fillOpacity="0.5" /> })()}
-        {peak && <circle cx={peak[0]} cy={peak[1]} r="3" fill="#fbbf24" />}
+        {marks.map(({ key, az, el, style }) => {
+          const [x, y] = project(az, el)
+          if (style === 'start') return <circle key={key} cx={x} cy={y} r="4" fill="#0f172a" stroke="#22d3ee" strokeWidth="2" />
+          if (style === 'peak') return <circle key={key} cx={x} cy={y} r="3.5" fill="#fbbf24" />
+          return <circle key={key} cx={x} cy={y} r="3" fill="#22d3ee" fillOpacity="0.6" />
+        })}
+        {placed.map(({ key, lx, ly }) => (
+          <text key={`l${key}`} x={lx} y={ly} fontSize="9.5" fill="#cbd5e1" textAnchor="middle" dominantBaseline="middle"
+            stroke="#05070d" strokeWidth="3" paintOrder="stroke">{time(marks.find((m) => m.key === key).t, timeZone)}</text>
+        ))}
 
         {above && (() => {
           const [x, y] = project(state.az, state.el)
