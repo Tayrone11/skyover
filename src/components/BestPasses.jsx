@@ -3,6 +3,7 @@ import { Sparkles, Loader2, Mountain } from 'lucide-react'
 import BrightnessBadge from './BrightnessBadge.jsx'
 import ConditionsBadge from './ConditionsBadge.jsx'
 import { useI18n } from '../i18n/core.js'
+import { launchLabel } from '../lib/scan.js'
 
 const FIRST = 6
 const MAX = 20
@@ -17,11 +18,12 @@ export default function BestPasses({ scan, groupName, now, timeZone, conditions,
   return (
     <section id="best-passes" className="rounded-xl border border-slate-800 bg-space-900/80">
       <header className="border-b border-slate-800 px-3 py-2">
-        <h2 className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4 text-amber-300" /> {t('scan.title')}</h2>
-        <p className="text-xs text-slate-500">{t('scan.subtitle', { group: groupName })}</p>
+        <h2 className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4 text-amber-300" /> {t(scan.trains || scan.status === 'noTrains' ? 'scan.trainsTitle' : 'scan.title')}</h2>
+        <p className="text-xs text-slate-500">{scan.trains || scan.status === 'noTrains' ? t('scan.trainsSub') : t('scan.subtitle', { group: groupName })}</p>
       </header>
 
       {scan.status === 'tooMany' && <p className="px-3 py-3 text-sm text-slate-400">{t('scan.tooMany', { n: scan.n })}</p>}
+      {scan.status === 'noTrains' && <p className="px-3 py-3 text-sm text-slate-400">{t('scan.noTrains')}</p>}
       {scan.status === 'error' && <p className="px-3 py-3 text-sm text-amber-300">{t('scan.error')}</p>}
       {scan.status === 'loading' && !scan.results.length && (
         <p className="flex items-center gap-2 px-3 py-3 text-sm text-slate-400"><Loader2 className="size-4 animate-spin" /> {t('scan.loading', { n: scan.n })}</p>
@@ -38,8 +40,10 @@ export default function BestPasses({ scan, groupName, now, timeZone, conditions,
                 <button onClick={() => onPick(p.satId, p.passId)} aria-current={active || undefined}
                   className={`w-full px-3 py-2 text-left transition-colors ${active ? 'bg-cyan-500/10' : 'hover:bg-slate-800/60'}`}>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="min-w-0 max-w-[11rem] truncate text-sm font-medium">{p.name}</span>
-                    {p.docked.length > 0 && (
+                    <span className="min-w-0 max-w-[16rem] truncate text-sm font-medium">
+                      {p.launch ? t('scan.trainName', { launch: launchLabel(p.launch), n: p.trainCount }) : p.name}
+                    </span>
+                    {!p.launch && p.docked.length > 0 && (
                       <span title={p.docked.join(', ')} className="text-xs text-slate-500">{t('scan.docked', { n: p.docked.length })}</span>
                     )}
                     <span className="text-xs text-slate-400">{day(new Date(p.start), timeZone)}</span>

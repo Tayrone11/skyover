@@ -149,3 +149,30 @@ describe('pass ranking', () => {
     expect(sorted.map((p) => p.magnitude)).toEqual([-3.5, 1.7, 1.4, 1.5, 1.9, null]) // 1.4–1.7 share a half-magnitude step, so height decides
   })
 })
+
+import { starlinkTrainCandidates, mergeTrains, launchKey, launchLabel } from '../lib/scan.js'
+
+describe('Starlink trains', () => {
+  const l1 = (intl) => `1 99999U ${intl.padEnd(8)} 26351.50000000  .00010000  00000+0  10000-3 0  9990`
+  const l2 = (mm) => `2 99999  43.0000 100.0000 0001000  90.0000 270.0000 ${mm.toFixed(8).padStart(11)}    10`
+  const sat = (i, intl, mm) => ({ id: String(i), name: `STARLINK-${i}`, tle: [l1(intl), l2(mm)] })
+  it('reads launch designators', () => {
+    expect(launchKey(l1('26201A'))).toBe('26201')
+    expect(launchLabel('26201')).toBe('2026-201')
+    expect(launchLabel('98067')).toBe('1998-067')
+  })
+  it('keeps only low, fresh launches with enough satellites', () => {
+    const fresh = Array.from({ length: 6 }, (_, i) => sat(i, `26201${String.fromCharCode(65 + i)}`, 15.9))
+    const raised = Array.from({ length: 10 }, (_, i) => sat(100 + i, `24050${String.fromCharCode(65 + i)}`, 15.06))
+    const few = [sat(200, '26210A', 15.9), sat(201, '26210B', 15.9)]
+    const out = starlinkTrainCandidates([...fresh, ...raised, ...few])
+    expect(out.map((e) => e.id)).toEqual(fresh.map((e) => e.id))
+    expect(out[0].launch).toBe('26201')
+  })
+  it('folds passes of one launch minutes apart into one train', () => {
+    const p = (start, launch) => ({ start, end: start + 300000, launch, docked: [], name: 'x' })
+    const merged = mergeTrains([p(0, '26201'), p(120000, '26201'), p(240000, '26201'), p(0, '26202'), p(5 * 3600e3, '26201')])
+    expect(merged.map((m) => m.trainCount)).toEqual([3, 1, 1])
+    expect(merged[0].end).toBe(540000)
+  })
+})

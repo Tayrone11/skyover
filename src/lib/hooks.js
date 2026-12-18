@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useSyncExternalStore } from 'react'
 import { loadGroup } from './tle.js'
 import { fetchConditions } from './weather.js'
 import { fetchWorldLandmarks } from './worldLandmarks.js'
-import { SCAN_LIMIT, scanVisiblePasses } from './scan.js'
+import { SCAN_LIMIT, scanVisiblePasses, starlinkTrainCandidates } from './scan.js'
 
 export function useNow(intervalMs = 1000) {
   const [now, setNow] = useState(() => new Date())
@@ -116,15 +116,23 @@ export function useGroupScan(sats, group, location, startMs, nowMs) {
       setState({ status: 'idle', results: [] })
       return
     }
-    if (sats.length > SCAN_LIMIT) {
-      setState({ status: 'tooMany', n: sats.length, results: [] })
-      return
+    let entries = sats.map((s) => ({ id: s.id, name: s.name, tle: s.tle }))
+    let trains = false
+    if (entries.length > SCAN_LIMIT) {
+      // Too many to scan (Starlink): look only at fresh launches still flying in a low "train".
+      const fresh = group === 'starlink' ? starlinkTrainCandidates(entries) : []
+      if (!fresh.length || fresh.length > SCAN_LIMIT) {
+        setState({ status: group === 'starlink' ? 'noTrains' : 'tooMany', n: entries.length, results: [] })
+        return
+      }
+      entries = fresh
+      trains = true
     }
-    setState((s) => ({ status: 'loading', n: sats.length, results: s.results }))
+    setState((s) => ({ status: 'loading', n: entries.length, trains, results: s.results }))
     const msg = {
-      entries: sats.map((s) => ({ id: s.id, name: s.name, tle: s.tle })),
+      entries,
       observer: { lat, lon, elevation },
-      start: startMs, hours: 24, group, now: nowMs,
+      start: startMs, hours: 24, group, now: nowMs, trains,
     }
     let worker
     try {
@@ -134,10 +142,10 @@ export function useGroupScan(sats, group, location, startMs, nowMs) {
     }
     if (!worker) {
       // No worker support: compute on the main thread, after the current frame.
-      const id = setTimeout(() => setState({ status: 'ready', results: scanVisiblePasses(msg.entries, msg.observer, { ...msg, start: msg.start }) }), 50)
+      const id = setTimeout(() => setState({ status: 'ready', trains, results: scanVisiblePasses(msg.entries, msg.observer, msg) }), 50)
       return () => clearTimeout(id)
     }
-    worker.onmessage = (e) => setState(e.data.error ? { status: 'error', results: [] } : { status: 'ready', results: e.data.results })
+    worker.onmessage = (e) => setState(e.data.error ? { status: 'error', results: [] } : { status: 'ready', trains, results: e.data.results })
     worker.onerror = () => setState({ status: 'error', results: [] })
     worker.postMessage(msg)
     return () => worker.terminate()
